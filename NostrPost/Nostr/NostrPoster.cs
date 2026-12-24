@@ -1,6 +1,7 @@
 using System.Net.WebSockets;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Secp256k1Net;
@@ -30,6 +31,12 @@ internal static class NostrPoster
         var createdAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
         // NIP-01: id は [0, pubkey, created_at, kind, tags, content] の sha256
+        // 既定エンコーダは非ASCIIを \uXXXX 化するため、リレー側の再計算とidが一致しない。
+        // UTF-8そのまま（最小限のエスケープのみ）でシリアライズする。
+        var jsonOptions = new JsonSerializerOptions
+        {
+            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        };
         var serialized = new JsonArray
         {
             0,
@@ -38,7 +45,7 @@ internal static class NostrPoster
             1,
             new JsonArray(),
             content,
-        }.ToJsonString();
+        }.ToJsonString(jsonOptions);
         var idBytes = SHA256.HashData(Encoding.UTF8.GetBytes(serialized));
         var eventId = Convert.ToHexString(idBytes).ToLowerInvariant();
 
@@ -55,7 +62,7 @@ internal static class NostrPoster
             ["content"] = content,
             ["sig"] = Convert.ToHexString(signature).ToLowerInvariant(),
         };
-        var message = new JsonArray { "EVENT", eventJson }.ToJsonString();
+        var message = new JsonArray { "EVENT", eventJson }.ToJsonString(jsonOptions);
 
         var relayList = relays
             .Select(r => r.Trim())
