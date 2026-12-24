@@ -16,8 +16,7 @@ public partial class NostrPostCommandsProvider : CommandProvider
         Icon = IconHelpers.FromRelativePath("Assets\\StoreLogo.png");
 
         _commands = [
-            new CommandItem(new PostPage()) { Title = "no" },
-            new CommandItem(new SettingsPage()) { Title = "no の設定" },
+            new CommandItem(new MainPage()) { Title = "no" },
         ];
         DebugLog.Write("CommandsProvider ctor done");
     }
