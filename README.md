@@ -69,7 +69,7 @@ MSIX構成とは `-p:Unpackaged=true` で切り替えて共存する。
 - `packaging/release-extension.yml`: Actionsワークフロー案
   （手作業で `.github/workflows/release-extension.yml` へ追加する）
 - `packaging/winget/`: WinGetマニフェスト案
-  （`windows-commandpalette-extension` タグ付き。SHA256とライセンスは申請前に埋める）
+  （`windows-commandpalette-extension` タグ付き。SHA256は申請前に埋める）
 
 ## 未検証事項
 
@@ -81,3 +81,7 @@ MSIX構成とは `-p:Unpackaged=true` で切り替えて共存する。
 - Microsoft.CommandPalette.Extensions（コマンドパレット拡張SDK）
 - Shmuelie.WinRTServer（COMサーバーホスティング）
 - Secp256k1.Net（BIP-340 Schnorr署名）
+
+## ライセンス
+
+MIT License。詳細は [LICENSE](LICENSE) を参照。

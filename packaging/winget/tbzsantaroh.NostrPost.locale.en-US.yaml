@@ -6,7 +6,7 @@ PublisherUrl: https://github.com/tbzsantaroh
 PublisherSupportUrl: https://github.com/tbzsantaroh/nostr-post-cmdpal/issues
 PackageName: Nostr One-Line Post
 PackageUrl: https://github.com/tbzsantaroh/nostr-post-cmdpal
-License: TODO_LICENSE
+License: MIT
 ShortDescription: Post a single line to Nostr from PowerToys Command Palette
 Description: |-
   A Command Palette extension that posts a single line to Nostr (kind 1).
