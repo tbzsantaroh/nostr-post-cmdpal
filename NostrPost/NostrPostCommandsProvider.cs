@@ -26,4 +26,19 @@ public partial class NostrPostCommandsProvider : CommandProvider
     }
 
     public override ICommandItem[] TopLevelCommands() => _commands;
+
+    // ホストがID経由でページ/コマンドを解決する経路に備える（既定はnull）
+    public override ICommand? GetCommand(string id)
+    {
+        foreach (var item in _commands)
+        {
+            if (item.Command is ICommand command && command.Id == id)
+            {
+                DebugLog.Write($"GetCommand hit: {id}");
+                return command;
+            }
+        }
+        DebugLog.Write($"GetCommand miss: {id}");
+        return null;
+    }
 }
