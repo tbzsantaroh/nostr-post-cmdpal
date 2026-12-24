@@ -11,11 +11,14 @@ namespace NostrPost.Nostr;
 // kind 1 のテキスト投稿を1件作って、設定リレーへ並行送信する。それだけ。
 internal static class NostrPoster
 {
+    // eHagakiのFALLBACK_RELAYS（src/lib/relayLists.ts）に合わせた既定値。
+    // 日本リレー中心。設定画面で変更できる。
     public static readonly string[] DefaultRelays =
     [
-        "wss://relay.damus.io",
         "wss://nos.lol",
-        "wss://relay.nostr.band",
+        "wss://relay.nostr.wirednet.jp",
+        "wss://yabu.me",
+        "wss://x.kojira.io",
     ];
 
     public sealed record PostResult(int Accepted, int Total, string EventId, List<string> Errors);
