@@ -12,9 +12,8 @@ internal sealed partial class FallbackPostItem : FallbackCommandItem
     private readonly DirectPostCommand _postCommand = new();
 
     public FallbackPostItem()
-        : base("Nostrへ投稿")
+        : base(new NoOpCommand(), "Nostrへ投稿", "tbzsantaroh.nostr-post-cmdpal.fallback-post")
     {
-        Command = new NoOpCommand();
         Title = string.Empty;
         Subtitle = string.Empty;
         Icon = new IconInfo("\uE713"); // Settings gear (isolation test)
