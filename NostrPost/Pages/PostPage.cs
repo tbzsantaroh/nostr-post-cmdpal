@@ -15,10 +15,19 @@ internal sealed partial class PostPage : ContentPage
         Icon = new IconInfo("\uE70F"); // Edit
     }
 
-    public override IContent[] GetContent() =>
-        CredentialStore.HasSecretKey()
-            ? [new PostForm()]
-            : [new KeySetupForm()];
+    public override IContent[] GetContent()
+    {
+        try
+        {
+            return CredentialStore.HasSecretKey()
+                ? [new PostForm()]
+                : [new KeySetupForm()];
+        }
+        catch (Exception ex)
+        {
+            return [new MarkdownContent($"# エラー\n\n```\n{ex}\n```")];
+        }
+    }
 }
 
 internal sealed partial class PostForm : FormContent
@@ -49,6 +58,7 @@ internal sealed partial class PostForm : FormContent
             ]
         }
         """;
+        DataJson = "{}";
     }
 
     public override CommandResult SubmitForm(string payload)
@@ -125,6 +135,7 @@ internal sealed partial class KeySetupForm : FormContent
             ]
         }
         """;
+        DataJson = "{}";
     }
 
     public override CommandResult SubmitForm(string payload)

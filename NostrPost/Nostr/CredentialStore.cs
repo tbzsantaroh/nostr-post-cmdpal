@@ -88,7 +88,17 @@ internal static class CredentialStore
         }
     }
 
-    public static bool HasSecretKey() => LoadSecretKey() is not null;
+    public static bool HasSecretKey()
+    {
+        var key = LoadSecretKey();
+        if (key is null)
+        {
+            return false;
+        }
+
+        Array.Clear(key);
+        return true;
+    }
 
     public static bool DeleteSecretKey() => CredDelete(TargetName, CredTypeGeneric, 0);
 }
