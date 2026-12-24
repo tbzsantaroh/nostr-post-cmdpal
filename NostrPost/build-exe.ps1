@@ -56,9 +56,13 @@ foreach ($Platform in $Platforms) {
     # Set-Content -Encoding UTF8 はBOM付きで書くが、BOM付きAppxManifest.xmlは
     # Add-AppxPackage が「XML宣言の構文が正しくありません」で弾く。
     # 宣言 (encoding="utf-8") と一致するBOMなしUTF-8で明示的に書く。
-    $manifest = $manifest.TrimStart([char]0xFEFF)
+    # 先頭のBOM・空白を取り除き、XML宣言を正規形へそろえる。
+    # (チェックアウト時の改行変換やBOMの有無で宣言の見え方が変わるため、
+    #  厳密一致で落とすのではなく正規化してから書く)
+    $manifest = $manifest.TrimStart([char]0xFEFF, ' ', "`t", "`r", "`n")
+    $manifest = $manifest -replace '^\s*<\?xml[^?]*\?>\s*', "<?xml version=`"1.0`" encoding=`"utf-8`"?>`n"
     if (-not $manifest.StartsWith('<?xml version="1.0" encoding="utf-8"?>')) {
-        throw "AppxManifest.xml: unexpected XML declaration"
+        $manifest = "<?xml version=`"1.0`" encoding=`"utf-8`"?>`n" + $manifest
     }
     $manifestPath = "$publishDir\AppxManifest.xml"
     [System.IO.File]::WriteAllText($manifestPath, $manifest, [System.Text.UTF8Encoding]::new($false))
