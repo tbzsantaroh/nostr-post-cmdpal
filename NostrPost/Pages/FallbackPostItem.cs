@@ -97,6 +97,7 @@ internal sealed partial class DirectPostCommand : InvokableCommand
             }
         });
 
-        return CommandResult.GoHome();
+        // 送信は非同期で続行し、パレットは閉じる。結果はトーストで知らせる
+        return CommandResult.Dismiss();
     }
 }
