@@ -12,9 +12,11 @@ internal sealed partial class PostPage : ContentPage
     {
         DebugLog.Write("PostPage ctor");
         Id = "tbzsantaroh.nostr-post-cmdpal.post";
-        Name = "Post";
+        Name = "Open";
         Title = "Nostr投稿";
         Icon = new IconInfo("\uE70F"); // Edit
+        Commands = [];
+        Details = new Details { Title = "Nostr投稿" };
     }
 
     public override IContent[] GetContent()

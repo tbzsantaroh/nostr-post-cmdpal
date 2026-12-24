@@ -14,6 +14,8 @@ internal sealed partial class MainPage : ListPage
         Name = "Open";
         Title = "no";
         Icon = new IconInfo("\uE70F"); // Edit
+        ShowDetails = false;
+        PlaceholderText = "Search";
     }
 
     public override IListItem[] GetItems()

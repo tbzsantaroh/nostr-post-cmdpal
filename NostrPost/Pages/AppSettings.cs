@@ -30,9 +30,11 @@ internal sealed partial class SettingsPage : ContentPage
     public SettingsPage()
     {
         Id = "tbzsantaroh.nostr-post-cmdpal.settings";
-        Name = "Settings";
+        Name = "Open";
         Title = "no の設定";
         Icon = new IconInfo("\uE713"); // Settings gear
+        Commands = [];
+        Details = new Details { Title = "no の設定" };
     }
 
     public override IContent[] GetContent() => AppSettings.Settings.ToContent();
