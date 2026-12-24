@@ -4,7 +4,7 @@
 param(
     [string]$ExtensionName = "NostrPost",
     [string]$Configuration = "Release",
-    [string]$Version = "0.1.25.0",
+    [string]$Version = "0.1.26.0",
     [string[]]$Platforms = @("x64", "arm64")
 )
 
@@ -47,7 +47,40 @@ foreach ($Platform in $Platforms) {
     $manifest = $manifest -replace 'Version="[\d.]+"', "Version=`"$Version`""
     $manifest = $manifest -replace '(<Identity[^>]*?)( ?/>)', "`$1 ProcessorArchitecture=`"$Platform`"`$2"
     $manifest = $manifest -replace '<Resource Language="x-generate"\s*/>', '<Resource Language="ja-JP" />'
-    Set-Content -Path "$publishDir\AppxManifest.xml" -Value $manifest -Encoding UTF8
+    # Set-Content -Encoding UTF8 はBOM付きで書くが、BOM付きAppxManifest.xmlは
+    # Add-AppxPackage が「XML宣言の構文が正しくありません」で弾く。
+    # 宣言 (encoding="utf-8") と一致するBOMなしUTF-8で明示的に書く。
+    $manifest = $manifest.TrimStart([char]0xFEFF)
+    if (-not $manifest.StartsWith('<?xml version="1.0" encoding="utf-8"?>')) {
+        throw "AppxManifest.xml: unexpected XML declaration"
+    }
+    $manifestPath = "$publishDir\AppxManifest.xml"
+    [System.IO.File]::WriteAllText($manifestPath, $manifest, [System.Text.UTF8Encoding]::new($false))
+    # 生成物を検証する: BOMが無いこと、XMLとしてパースできること
+    $manifestBytes = [System.IO.File]::ReadAllBytes($manifestPath)
+    if ($manifestBytes.Length -ge 3 -and $manifestBytes[0] -eq 0xEF -and $manifestBytes[1] -eq 0xBB -and $manifestBytes[2] -eq 0xBF) {
+        throw "AppxManifest.xml: UTF-8 BOM must not be present"
+    }
+    try {
+        [xml](Get-Content $manifestPath -Raw -Encoding UTF8) | Out-Null
+    } catch {
+        throw "AppxManifest.xml: XML parse failed: $($_.Exception.Message)"
+    }
+    # インストール時のその場登録スクリプト。失敗してもログで気づけるよう
+    # 結果をインストール先の register.log へ残す。
+    $registerScript = @'
+$ErrorActionPreference = "Continue"
+$logPath = Join-Path $PSScriptRoot "register.log"
+"$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') Add-AppxPackage -Register AppxManifest.xml" |
+    Out-File -FilePath $logPath -Encoding UTF8
+try {
+    Add-AppxPackage -Register (Join-Path $PSScriptRoot "AppxManifest.xml") -ForceApplicationShutdown -ErrorAction Stop
+    "OK" | Out-File -FilePath $logPath -Append -Encoding UTF8
+} catch {
+    "FAILED: $($_.Exception.Message)" | Out-File -FilePath $logPath -Append -Encoding UTF8
+}
+'@
+    [System.IO.File]::WriteAllText("$publishDir\register.ps1", $registerScript, [System.Text.UTF8Encoding]::new($true))
     New-Item -ItemType Directory -Force -Path "$publishDir\Assets", "$publishDir\Public" | Out-Null
     Copy-Item "$ProjectDir\Assets\*.png" -Destination "$publishDir\Assets" -Force
 

@@ -3,7 +3,7 @@
 ; build-exe.ps1 がバージョン・プラットフォーム・アーキテクチャを差し替えて
 ; setup-x64.iss / setup-arm64.iss を生成する。
 
-#define AppVersion "0.1.25.0"
+#define AppVersion "0.1.26.0"
 
 [Setup]
 AppId={{9a4b78e2-fc3d-487d-85f0-adc9ed724aed}}
@@ -41,7 +41,8 @@ Root: HKCU; Subkey: "SOFTWARE\Classes\CLSID\{{9a4b78e2-fc3d-487d-85f0-adc9ed724a
 ; コマンドパレットの拡張発見は AppExtensionCatalog (com.microsoft.commandpalette) 経由で、
 ; レジストリのCOM登録だけでは発見されない。インストール先をその場登録して
 ; appExtension 宣言を有効にする (開発者モード/サイドローディングが必要)。
-Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""Add-AppxPackage -Register '{app}\AppxManifest.xml' -ForceApplicationShutdown"""; Flags: runhidden waituntilterminated
+; 登録結果は {app}\register.log に残る (失敗時に気づけるように)
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\register.ps1"""; Flags: runhidden waituntilterminated
 
 [UninstallRun]
 Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""Get-AppxPackage tbzsantaroh.NostrPost | Remove-AppxPackage"""; Flags: runhidden waituntilterminated; RunOnceId: "RemoveAppxPackage"
