@@ -17,7 +17,7 @@ public partial class NostrPostCommandsProvider : CommandProvider
         Icon = new IconInfo("\uE70F"); // Edit
 
         _commands = [
-            new CommandItem(new MainPage()) { Title = "no" },
+            new CommandItem(new PostPage()) { Title = "no" },
             new CommandItem(new SettingsPage()) { Title = "no の設定" },
             // 切り分け用: ページ遷移なしの実行系が動くか確認する
             new CommandItem(new TestCommand()) { Title = "no テスト" },

@@ -1,11 +1,15 @@
-using System.Text.Json.Nodes;
 using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
 using NostrPost.Nostr;
 
 namespace NostrPost.Pages;
 
-// 一行投稿フォーム。鍵が未登録なら、まず鍵登録フォームを出す。
+// 一行投稿ページ。ContentPage+FormContent/Markdownでは遷移時に閉じてしまうため、
+// 開くことが確認できているSettingsPageと同構造（GetContentがSettings.ToContent()を返す）にした。
+// 鍵未登録時はnsec登録フォーム、登録済み時は投稿本文フォームを出す。
+// Settingsはこのページ専用に都度生成し、Providerへ公開しないため、
+// ホストによる設定ファイルへの永続化対象にはならない。保存イベントで値を取り出し、
+// 処理後に設定値をクリアする。nsecは資格情報マネージャーにのみ保存する。
 internal sealed partial class PostPage : ContentPage
 {
     public PostPage()
@@ -13,151 +17,105 @@ internal sealed partial class PostPage : ContentPage
         DebugLog.Write("PostPage ctor");
         Id = "tbzsantaroh.nostr-post-cmdpal.post";
         Name = "Open";
-        Title = "Nostr投稿";
+        Title = "no";
         Icon = new IconInfo("\uE70F"); // Edit
         Commands = [];
-        Details = new Details { Title = "Nostr投稿" };
+        Details = new Details { Title = "no" };
     }
 
     public override IContent[] GetContent()
     {
-        DebugLog.Write("GetContent start");
-        try
-        {
-            var hasKey = CredentialStore.HasSecretKey();
-            DebugLog.Write($"HasSecretKey={hasKey}");
-            var status = hasKey ? "鍵登録済み" : "鍵未登録";
-            FormContent form = hasKey ? new PostForm() : new KeySetupForm();
-            DebugLog.Write($"form created: {form.GetType().Name}");
-            return [new MarkdownContent($"状態: {status}"), form];
-        }
-        catch (Exception ex)
-        {
-            DebugLog.Write($"exception: {ex}");
-            return [new MarkdownContent($"# エラー\n\n```\n{ex}\n```")];
-        }
-    }
-}
-
-// NOTE: Input.Text の label / errorMessage / isRequired / style:password は
-// ホスト描画失敗の切り分けのため一旦外して placeholder のみにした。
-// 原因が分かったら戻すこと (秘密鍵入力の style:password は必須)。
-internal sealed partial class PostForm : FormContent
-{
-    public PostForm()
-    {
-        TemplateJson = """
-        {
-            "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
-            "type": "AdaptiveCard",
-            "version": "1.6",
-            "body": [
-                {
-                    "type": "Input.Text",
-                    "id": "content",
-                    "placeholder": "一行だけ書いて投稿"
-                }
-            ],
-            "actions": [
-                {
-                    "type": "Action.Submit",
-                    "title": "投稿する",
-                    "data": { "id": "post" }
-                }
-            ]
-        }
-        """;
-        DataJson = "{}";
+        DebugLog.Write("PostPage GetContent start");
+        var hasKey = CredentialStore.HasSecretKey();
+        DebugLog.Write($"HasSecretKey={hasKey}");
+        return hasKey ? CreatePostSettings().ToContent() : CreateKeySetupSettings().ToContent();
     }
 
-    public override CommandResult SubmitForm(string payload)
+    private static Settings CreateKeySetupSettings()
     {
-        var input = JsonNode.Parse(payload)?.AsObject();
-        var content = input?["content"]?.GetValue<string>()?.Trim();
-        if (string.IsNullOrEmpty(content))
+        var settings = new Settings();
+        var nsec = new TextSetting("nsec", string.Empty)
         {
-            return CommandResult.KeepOpen();
-        }
-
-        var secretKey = CredentialStore.LoadSecretKey();
-        if (secretKey is null)
+            Label = "秘密鍵 (nsec1... または64桁hex)",
+            Description = "初回設定: Saveで登録します。鍵はWindows資格情報マネージャーに保存され、ファイルには書かれません",
+            Placeholder = "nsec1...",
+        };
+        settings.Add(nsec);
+        settings.SettingsChanged += (_, _) =>
         {
-            new ToastStatusMessage("秘密鍵が未登録です").Show();
-            return CommandResult.KeepOpen();
-        }
-
-        // 送信は裏で走らせて、結果をトーストで知らせる
-        _ = Task.Run(async () =>
-        {
-            try
+            DebugLog.Write("KeySetup SettingsChanged");
+            var text = nsec.Value;
+            nsec.Value = string.Empty;
+            var secretKey = string.IsNullOrWhiteSpace(text) ? null : Bech32.ParseSecretKey(text.Trim());
+            if (secretKey is null)
             {
-                var result = await NostrPoster.PostAsync(secretKey, content, AppSettings.Relays);
-                var message = result.Accepted > 0
-                    ? $"投稿しました ({result.Accepted}/{result.Total} リレー)"
-                    : $"投稿に失敗しました: {string.Join("; ", result.Errors)}";
-                new ToastStatusMessage(message).Show();
+                DebugLog.Write("KeySetup: invalid secret key format");
+                new ToastStatusMessage("秘密鍵の形式が正しくありません").Show();
+                return;
             }
-            catch (Exception ex)
-            {
-                new ToastStatusMessage($"投稿エラー: {ex.Message}").Show();
-            }
-            finally
-            {
-                Array.Clear(secretKey);
-            }
-        });
 
-        return CommandResult.GoHome();
-    }
-}
-
-internal sealed partial class KeySetupForm : FormContent
-{
-    public KeySetupForm()
-    {
-        TemplateJson = """
-        {
-            "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
-            "type": "AdaptiveCard",
-            "version": "1.6",
-            "body": [
-                {
-                    "type": "TextBlock",
-                    "text": "初回設定: 秘密鍵 (nsec1... または64桁hex) を登録します。鍵はWindows資格情報マネージャーに保存され、ファイルには書かれません。",
-                    "wrap": true
-                },
-                {
-                    "type": "Input.Text",
-                    "id": "nsec",
-                    "placeholder": "nsec1..."
-                }
-            ],
-            "actions": [
-                {
-                    "type": "Action.Submit",
-                    "title": "登録する",
-                    "data": { "id": "setup" }
-                }
-            ]
-        }
-        """;
-        DataJson = "{}";
+            var saved = CredentialStore.SaveSecretKey(secretKey);
+            Array.Clear(secretKey);
+            DebugLog.Write($"KeySetup: saved={saved}");
+            new ToastStatusMessage(saved
+                ? "秘密鍵を登録しました。もう一度開いて投稿してください"
+                : "登録に失敗しました").Show();
+        };
+        return settings;
     }
 
-    public override CommandResult SubmitForm(string payload)
+    private static Settings CreatePostSettings()
     {
-        var input = JsonNode.Parse(payload)?.AsObject();
-        var text = input?["nsec"]?.GetValue<string>();
-        var secretKey = text is null ? null : Bech32.ParseSecretKey(text);
-        if (secretKey is null)
+        var settings = new Settings();
+        var content = new TextSetting("content", string.Empty)
         {
-            new ToastStatusMessage("秘密鍵の形式が正しくありません").Show();
-            return CommandResult.KeepOpen();
-        }
+            Label = "投稿内容",
+            Description = "一行だけ書いてSaveで投稿します",
+            Placeholder = "一行だけ書いて投稿",
+        };
+        settings.Add(content);
+        settings.SettingsChanged += (_, _) =>
+        {
+            DebugLog.Write("Post SettingsChanged");
+            var text = content.Value?.Trim();
+            content.Value = string.Empty;
+            if (string.IsNullOrEmpty(text))
+            {
+                DebugLog.Write("Post: empty content");
+                return;
+            }
 
-        var saved = CredentialStore.SaveSecretKey(secretKey);
-        Array.Clear(secretKey);
-        new ToastStatusMessage(saved ? "秘密鍵を登録しました。もう一度開いて投稿してください" : "登録に失敗しました").Show();
-        return CommandResult.GoHome();
+            var secretKey = CredentialStore.LoadSecretKey();
+            if (secretKey is null)
+            {
+                DebugLog.Write("Post: secret key not found");
+                new ToastStatusMessage("秘密鍵が未登録です").Show();
+                return;
+            }
+
+            // 送信は裏で走らせて、結果をトーストとログで知らせる
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    var result = await NostrPoster.PostAsync(secretKey, text, AppSettings.Relays);
+                    DebugLog.Write($"Post: accepted={result.Accepted}/{result.Total} errors={string.Join("; ", result.Errors)}");
+                    var message = result.Accepted > 0
+                        ? $"投稿しました ({result.Accepted}/{result.Total} リレー)"
+                        : $"投稿に失敗しました: {string.Join("; ", result.Errors)}";
+                    new ToastStatusMessage(message).Show();
+                }
+                catch (Exception ex)
+                {
+                    DebugLog.Write($"Post exception: {ex}");
+                    new ToastStatusMessage($"投稿エラー: {ex.Message}").Show();
+                }
+                finally
+                {
+                    Array.Clear(secretKey);
+                }
+            });
+        };
+        return settings;
     }
 }
