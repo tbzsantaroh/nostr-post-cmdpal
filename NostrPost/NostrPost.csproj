@@ -14,7 +14,7 @@
     <EnableMsixTooling>true</EnableMsixTooling>
     <AppxPackageIdentityName>tbzsantaroh.NostrPost</AppxPackageIdentityName>
     <AppxPackagePublisher>CN=tbzsantaroh</AppxPackagePublisher>
-    <AppxPackageVersion>0.1.15.0</AppxPackageVersion>
+    <AppxPackageVersion>0.1.16.0</AppxPackageVersion>
     <GenerateAppxPackageOnBuild>true</GenerateAppxPackageOnBuild>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>

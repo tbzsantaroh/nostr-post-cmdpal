@@ -26,7 +26,14 @@ PowerToys コマンドパレットから、文章を一行打って Nostr (kind 
 5. 結果はトーストで「投稿しました (n/m リレー)」と出る
 
 投稿先リレーは「no の設定」でカンマ区切りで変更できる。既定は
-`wss://relay.damus.io`, `wss://nos.lol`, `wss://relay.nostr.band`。
+eHagakiのFALLBACK_RELAYSに合わせた
+`wss://nos.lol`, `wss://relay.nostr.wirednet.jp`, `wss://yabu.me`, `wss://x.kojira.io`。
+
+リレー設定の正本は、ユーザープロファイル直下の設定ファイル
+`nostr-post-cmdpal.relays.txt`（1行に1リレー、`#` で始まる行はコメント）。
+無ければ既定値で自動作成される。「no の設定」画面でSaveするとこのファイルへ
+書き戻され、ファイルを手動で書き換えた場合は次に設定画面を開いたときと
+投稿時に反映される。
 
 ## ビルド
 
