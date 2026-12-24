@@ -11,8 +11,9 @@ internal sealed partial class PostPage : ContentPage
     public PostPage()
     {
         DebugLog.Write("PostPage ctor");
+        Id = "tbzsantaroh.nostr-post-cmdpal.post";
         Name = "Post";
-        Title = "no";
+        Title = "Nostr投稿";
         Icon = new IconInfo("\uE70F"); // Edit
     }
 
@@ -24,11 +25,9 @@ internal sealed partial class PostPage : ContentPage
             var hasKey = CredentialStore.HasSecretKey();
             DebugLog.Write($"HasSecretKey={hasKey}");
             var status = hasKey ? "鍵登録済み" : "鍵未登録";
-            // 切り分け用 (0.1.3.0): フォーム描画側か到達前かを分けるため、
-            // 今回は MarkdownContent のみ返す。開くことが確認できたら
-            // 次版でフォーム (PostForm / KeySetupForm) を戻す。
-            DebugLog.Write("GetContent returning Markdown only");
-            return [new MarkdownContent($"状態: {status}\n\n切り分け版のためフォームは表示しません。")];
+            FormContent form = hasKey ? new PostForm() : new KeySetupForm();
+            DebugLog.Write($"form created: {form.GetType().Name}");
+            return [new MarkdownContent($"状態: {status}"), form];
         }
         catch (Exception ex)
         {

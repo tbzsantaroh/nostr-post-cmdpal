@@ -11,6 +11,7 @@ public partial class NostrPostCommandsProvider : CommandProvider
     public NostrPostCommandsProvider()
     {
         DebugLog.Write("CommandsProvider ctor start");
+        Id = "tbzsantaroh.nostr-post-cmdpal";
         DisplayName = "no";
         Icon = IconHelpers.FromRelativePath("Assets\\StoreLogo.png");
 

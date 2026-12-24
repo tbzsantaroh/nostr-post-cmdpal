@@ -29,6 +29,7 @@ internal sealed partial class SettingsPage : ContentPage
 {
     public SettingsPage()
     {
+        Id = "tbzsantaroh.nostr-post-cmdpal.settings";
         Name = "Settings";
         Title = "no の設定";
         Icon = new IconInfo("\uE713"); // Settings gear
