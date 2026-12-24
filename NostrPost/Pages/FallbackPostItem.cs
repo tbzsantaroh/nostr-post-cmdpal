@@ -65,7 +65,6 @@ internal sealed partial class DirectPostCommand : InvokableCommand
     public override CommandResult Invoke()
     {
         var text = Content.Trim();
-        DebugLog.Write($"DirectPost Invoke: length={text.Length}");
         if (string.IsNullOrEmpty(text))
         {
             return CommandResult.KeepOpen();
@@ -74,7 +73,6 @@ internal sealed partial class DirectPostCommand : InvokableCommand
         var secretKey = CredentialStore.LoadSecretKey();
         if (secretKey is null)
         {
-            DebugLog.Write("DirectPost: secret key not found");
             new ToastStatusMessage("秘密鍵が未登録です。「no 投稿」から登録してください").Show();
             return CommandResult.KeepOpen();
         }
@@ -84,7 +82,6 @@ internal sealed partial class DirectPostCommand : InvokableCommand
             try
             {
                 var result = await NostrPoster.PostAsync(secretKey, text, AppSettings.Relays);
-                DebugLog.Write($"DirectPost: accepted={result.Accepted}/{result.Total} errors={string.Join("; ", result.Errors)}");
                 var message = result.Accepted > 0
                     ? $"投稿しました ({result.Accepted}/{result.Total} リレー)"
                     : $"投稿に失敗しました: {string.Join("; ", result.Errors)}";
@@ -92,7 +89,6 @@ internal sealed partial class DirectPostCommand : InvokableCommand
             }
             catch (Exception ex)
             {
-                DebugLog.Write($"DirectPost exception: {ex}");
                 new ToastStatusMessage($"投稿エラー: {ex.Message}").Show();
             }
             finally

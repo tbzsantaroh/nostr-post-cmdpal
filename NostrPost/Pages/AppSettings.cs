@@ -63,9 +63,8 @@ internal static class AppSettings
                 .ToArray();
             return relays.Length > 0 ? relays : NostrPoster.DefaultRelays;
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            DebugLog.Write($"Relay file load failed: {ex.Message}");
             return NostrPoster.DefaultRelays;
         }
     }
@@ -80,11 +79,9 @@ internal static class AppSettings
                 "# 「no の設定」画面でSaveするとこのファイルも書き換わる。",
             }.Concat(relays);
             File.WriteAllLines(RelayFilePath, lines);
-            DebugLog.Write($"Relay file saved: {relays.Length} relays");
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            DebugLog.Write($"Relay file save failed: {ex.Message}");
         }
     }
 

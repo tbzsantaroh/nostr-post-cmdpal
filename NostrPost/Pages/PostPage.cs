@@ -11,7 +11,6 @@ internal sealed partial class PostPage : DynamicListPage
 {
     public PostPage()
     {
-        DebugLog.Write("PostPage ctor");
         Id = "tbzsantaroh.nostr-post-cmdpal.post";
         Name = "Open";
         Title = "no";
@@ -28,7 +27,6 @@ internal sealed partial class PostPage : DynamicListPage
     public override IListItem[] GetItems()
     {
         var text = (SearchText ?? string.Empty).Trim();
-        DebugLog.Write($"PostPage GetItems: length={text.Length}");
 
         if (!CredentialStore.HasSecretKey())
         {
@@ -76,7 +74,6 @@ internal sealed partial class KeySetupPage : ContentPage
 {
     public KeySetupPage()
     {
-        DebugLog.Write("KeySetupPage ctor");
         Id = "tbzsantaroh.nostr-post-cmdpal.key-setup";
         Name = "Open";
         Title = "秘密鍵の登録";
@@ -87,7 +84,6 @@ internal sealed partial class KeySetupPage : ContentPage
 
     public override IContent[] GetContent()
     {
-        DebugLog.Write("KeySetupPage GetContent start");
         var settings = new Settings();
         var nsec = new TextSetting("nsec", string.Empty)
         {
@@ -98,20 +94,17 @@ internal sealed partial class KeySetupPage : ContentPage
         settings.Add(nsec);
         settings.SettingsChanged += (_, _) =>
         {
-            DebugLog.Write("KeySetup SettingsChanged");
             var text = nsec.Value;
             nsec.Value = string.Empty;
             var secretKey = string.IsNullOrWhiteSpace(text) ? null : Bech32.ParseSecretKey(text.Trim());
             if (secretKey is null)
             {
-                DebugLog.Write("KeySetup: invalid secret key format");
                 new ToastStatusMessage("秘密鍵の形式が正しくありません").Show();
                 return;
             }
 
             var saved = CredentialStore.SaveSecretKey(secretKey);
             Array.Clear(secretKey);
-            DebugLog.Write($"KeySetup: saved={saved}");
             new ToastStatusMessage(saved
                 ? "秘密鍵を登録しました。もう一度開いて投稿してください"
                 : "登録に失敗しました").Show();
