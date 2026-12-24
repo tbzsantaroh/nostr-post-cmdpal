@@ -92,7 +92,7 @@ internal sealed partial class KeySetupPage : ContentPage
         var nsec = new TextSetting("nsec", string.Empty)
         {
             Label = "秘密鍵 (nsec1... または64桁hex)",
-            Description = "初回設定: Saveで登録します。鍵はWindows資格情報マネージャーに保存され、ファイルには書かれません",
+            Description = "初回設定: Saveで登録します。鍵はWindows資格情報マネージャーに保存され、ファイルには書かれません。コマンドパレット設定でグローバルホットキー（推奨 Ctrl+Alt+N）や別名 no を割り当てると、直接投稿モードを開けます",
             Placeholder = "nsec1...",
         };
         settings.Add(nsec);
