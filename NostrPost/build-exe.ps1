@@ -4,7 +4,7 @@
 param(
     [string]$ExtensionName = "NostrPost",
     [string]$Configuration = "Release",
-    [string]$Version = "0.1.23.0",
+    [string]$Version = "0.1.24.0",
     [string[]]$Platforms = @("x64", "arm64")
 )
 
