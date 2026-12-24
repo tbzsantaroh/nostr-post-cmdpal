@@ -15,16 +15,35 @@ internal sealed partial class PostPage : ContentPage
         Icon = new IconInfo("\uE70F"); // Edit
     }
 
-    public override IContent[] GetContent()
+    // 切り分け用簡易ログ。秘密鍵の値は書かない。
+    private static void Log(string message)
     {
         try
         {
-            return CredentialStore.HasSecretKey()
-                ? [new PostForm()]
-                : [new KeySetupForm()];
+            var path = Path.Combine(Path.GetTempPath(), "nostr-post-cmdpal.log");
+            File.AppendAllText(path, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} {message}\n");
+        }
+        catch
+        {
+            // ログ失敗で本処理を止めない
+        }
+    }
+
+    public override IContent[] GetContent()
+    {
+        Log("GetContent start");
+        try
+        {
+            var hasKey = CredentialStore.HasSecretKey();
+            Log($"HasSecretKey={hasKey}");
+            FormContent form = hasKey ? new PostForm() : new KeySetupForm();
+            Log($"form created: {form.GetType().Name}");
+            var status = hasKey ? "鍵登録済み" : "鍵未登録";
+            return [new MarkdownContent($"状態: {status}"), form];
         }
         catch (Exception ex)
         {
+            Log($"exception: {ex}");
             return [new MarkdownContent($"# エラー\n\n```\n{ex}\n```")];
         }
     }
