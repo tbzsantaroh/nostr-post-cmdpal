@@ -18,8 +18,8 @@ internal static class Bech32
             return null;
         }
 
-        var data = Decode(text.ToLowerInvariant());
-        if (data is null || data.Hrp != "nsec")
+        var decoded = Decode(text.ToLowerInvariant());
+        if (decoded is not { Hrp: "nsec" } data)
         {
             return null;
         }
