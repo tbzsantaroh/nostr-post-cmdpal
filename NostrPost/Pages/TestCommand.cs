@@ -11,7 +11,7 @@ internal sealed partial class TestCommand : InvokableCommand
     {
         Id = "tbzsantaroh.nostr-post-cmdpal.test";
         Name = "Open";
-        Icon = new IconInfo("\uE70F"); // Edit
+        Icon = new IconInfo("\uE713"); // Settings gear (isolation test)
     }
 
     public override CommandResult Invoke()

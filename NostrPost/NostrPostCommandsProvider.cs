@@ -14,10 +14,10 @@ public partial class NostrPostCommandsProvider : CommandProvider
         Id = "tbzsantaroh.nostr-post-cmdpal";
         // DisplayNameとコマンドTitleが両方「no」で重なっていたため分離（0.1.9.0切り分け）
         DisplayName = "Nostr一行投稿";
-        Icon = new IconInfo("\uE70F"); // Edit
+        Icon = new IconInfo("\uE713"); // Settings gear (isolation test)
 
         _commands = [
-            new CommandItem(new PostPage()) { Title = "no" },
+            new CommandItem(new PostPage()) { Title = "no 投稿" },
             new CommandItem(new SettingsPage()) { Title = "no の設定" },
             // 切り分け用: ページ遷移なしの実行系が動くか確認する
             new CommandItem(new TestCommand()) { Title = "no テスト" },

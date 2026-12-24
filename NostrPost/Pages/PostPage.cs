@@ -17,10 +17,10 @@ internal sealed partial class PostPage : ContentPage
         DebugLog.Write("PostPage ctor");
         Id = "tbzsantaroh.nostr-post-cmdpal.post";
         Name = "Open";
-        Title = "no";
-        Icon = new IconInfo("\uE70F"); // Edit
+        Title = "no 投稿";
+        Icon = new IconInfo("\uE713"); // Settings gear (isolation test)
         Commands = [];
-        Details = new Details { Title = "no" };
+        Details = new Details { Title = "no 投稿" };
     }
 
     public override IContent[] GetContent()
