@@ -4,7 +4,7 @@
 param(
     [string]$ExtensionName = "NostrPost",
     [string]$Configuration = "Release",
-    [string]$Version = "0.1.24.0",
+    [string]$Version = "0.1.25.0",
     [string[]]$Platforms = @("x64", "arm64")
 )
 
@@ -36,6 +36,20 @@ foreach ($Platform in $Platforms) {
     if ($LASTEXITCODE -ne 0) {
         throw "Build failed for $Platform with exit code: $LASTEXITCODE"
     }
+
+    # その場登録用のレイアウトを publish 先へ揃える。
+    # コマンドパレットの発見は AppExtensionCatalog 経由のため、AppxManifest.xml と
+    # Assets / Public がインストール先に無いと拡張として認識されない。
+    $publishDir = "$ProjectDir\bin\$Configuration\win-$Platform\publish"
+    $manifest = Get-Content "$ProjectDir\Package.appxmanifest" -Raw
+    $manifest = $manifest -replace '\$targetnametoken\$\.exe', "$ExtensionName.exe"
+    $manifest = $manifest -replace '\$targetentrypoint\$', 'Windows.FullTrustApplication'
+    $manifest = $manifest -replace 'Version="[\d.]+"', "Version=`"$Version`""
+    $manifest = $manifest -replace '(<Identity[^>]*?)( ?/>)', "`$1 ProcessorArchitecture=`"$Platform`"`$2"
+    $manifest = $manifest -replace '<Resource Language="x-generate"\s*/>', '<Resource Language="ja-JP" />'
+    Set-Content -Path "$publishDir\AppxManifest.xml" -Value $manifest -Encoding UTF8
+    New-Item -ItemType Directory -Force -Path "$publishDir\Assets", "$publishDir\Public" | Out-Null
+    Copy-Item "$ProjectDir\Assets\*.png" -Destination "$publishDir\Assets" -Force
 
     $setupTemplate = Get-Content "$ProjectDir\setup-template.iss" -Raw
 

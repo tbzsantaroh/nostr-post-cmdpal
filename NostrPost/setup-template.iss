@@ -3,7 +3,7 @@
 ; build-exe.ps1 がバージョン・プラットフォーム・アーキテクチャを差し替えて
 ; setup-x64.iss / setup-arm64.iss を生成する。
 
-#define AppVersion "0.1.24.0"
+#define AppVersion "0.1.25.0"
 
 [Setup]
 AppId={{9a4b78e2-fc3d-487d-85f0-adc9ed724aed}}
@@ -33,5 +33,15 @@ Source: "bin\Release\win-x64\publish\*"; DestDir: "{app}"; Flags: ignoreversion 
 Name: "{group}\Nostr一行投稿"; Filename: "{app}\NostrPost.exe"
 
 [Registry]
-Root: HKCU; Subkey: "SOFTWARE\Classes\CLSID\{{9a4b78e2-fc3d-487d-85f0-adc9ed724aed}}"; ValueData: "NostrPost"; Flags: uninsdeletekey
-Root: HKCU; Subkey: "SOFTWARE\Classes\CLSID\{{9a4b78e2-fc3d-487d-85f0-adc9ed724aed}}\LocalServer32"; ValueData: """{app}\NostrPost.exe"" -RegisterProcessAsComServer"; Flags: uninsdeletekey
+; 公式テンプレートは ValueType / ValueName が無く、既定値が空になってしまうため明示する
+Root: HKCU; Subkey: "SOFTWARE\Classes\CLSID\{{9a4b78e2-fc3d-487d-85f0-adc9ed724aed}}"; ValueType: string; ValueName: ""; ValueData: "NostrPost"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "SOFTWARE\Classes\CLSID\{{9a4b78e2-fc3d-487d-85f0-adc9ed724aed}}\LocalServer32"; ValueType: string; ValueName: ""; ValueData: """{app}\NostrPost.exe"" -RegisterProcessAsComServer"; Flags: uninsdeletekey
+
+[Run]
+; コマンドパレットの拡張発見は AppExtensionCatalog (com.microsoft.commandpalette) 経由で、
+; レジストリのCOM登録だけでは発見されない。インストール先をその場登録して
+; appExtension 宣言を有効にする (開発者モード/サイドローディングが必要)。
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""Add-AppxPackage -Register '{app}\AppxManifest.xml' -ForceApplicationShutdown"""; Flags: runhidden waituntilterminated
+
+[UninstallRun]
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""Get-AppxPackage tbzsantaroh.NostrPost | Remove-AppxPackage"""; Flags: runhidden waituntilterminated; RunOnceId: "RemoveAppxPackage"
