@@ -13,7 +13,7 @@ internal sealed partial class MainPage : ListPage
         Id = "tbzsantaroh.nostr-post-cmdpal.main";
         Name = "Open";
         Title = "no";
-        Icon = IconHelpers.FromRelativePath("Assets\\StoreLogo.png");
+        Icon = new IconInfo("\uE70F"); // Edit
     }
 
     public override IListItem[] GetItems()

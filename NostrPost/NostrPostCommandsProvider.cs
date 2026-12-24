@@ -13,10 +13,11 @@ public partial class NostrPostCommandsProvider : CommandProvider
         DebugLog.Write("CommandsProvider ctor start");
         Id = "tbzsantaroh.nostr-post-cmdpal";
         DisplayName = "no";
-        Icon = IconHelpers.FromRelativePath("Assets\\StoreLogo.png");
+        Icon = new IconInfo("\uE70F"); // Edit
 
         _commands = [
             new CommandItem(new MainPage()) { Title = "no" },
+            new CommandItem(new SettingsPage()) { Title = "no の設定" },
         ];
         DebugLog.Write("CommandsProvider ctor done");
     }
