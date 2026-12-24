@@ -3,11 +3,11 @@
 ; build-exe.ps1 がバージョン・プラットフォーム・アーキテクチャを差し替えて
 ; setup-x64.iss / setup-arm64.iss を生成する。
 
-#define AppVersion "0.1.27.0"
+#define AppVersion "0.1.28.0"
 
 [Setup]
 AppId={{9a4b78e2-fc3d-487d-85f0-adc9ed724aed}}
-AppName=Nostr一行投稿
+AppName=no
 AppVersion={#AppVersion}
 AppPublisher=tbzsantaroh
 AppPublisherURL=https://github.com/tbzsantaroh/nostr-post-cmdpal
@@ -30,7 +30,7 @@ Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
 Source: "bin\Release\win-x64\publish\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
 
 [Icons]
-Name: "{group}\Nostr一行投稿"; Filename: "{app}\NostrPost.exe"
+Name: "{group}\no"; Filename: "{app}\NostrPost.exe"
 
 [Registry]
 ; 公式テンプレートは ValueType / ValueName が無く、既定値が空になってしまうため明示する

@@ -1,10 +1,10 @@
 PackageIdentifier: tbzsantaroh.NostrPost
-PackageVersion: 0.1.27.0
+PackageVersion: 0.1.28.0
 PackageLocale: ja-JP
 Publisher: tbzsantaroh
 PublisherUrl: https://github.com/tbzsantaroh
 PublisherSupportUrl: https://github.com/tbzsantaroh/nostr-post-cmdpal/issues
-PackageName: Nostr一行投稿
+PackageName: no
 PackageUrl: https://github.com/tbzsantaroh/nostr-post-cmdpal
 License: MIT
 ShortDescription: PowerToysコマンドパレットからNostrへ一行だけ投稿する拡張機能

@@ -11,10 +11,10 @@
   <Identity
     Name="tbzsantaroh.NostrPost"
     Publisher="CN=tbzsantaroh"
-    Version="0.1.27.0" />
+    Version="0.1.28.0" />
 
   <Properties>
-    <DisplayName>NostrPost</DisplayName>
+    <DisplayName>no</DisplayName>
     <PublisherDisplayName>tbzsantaroh</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
@@ -33,12 +33,12 @@
       Executable="$targetnametoken$.exe"
       EntryPoint="$targetentrypoint$">
       <uap:VisualElements
-        DisplayName="Nostr一行投稿"
+        DisplayName="no"
         Description="PowerToysコマンドパレットからNostrへ一行だけ投稿する拡張機能"
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png">
-        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" ShortName="NostrPost" Square71x71Logo="Assets\SmallTile.png" Square310x310Logo="Assets\LargeTile.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" ShortName="no" Square71x71Logo="Assets\SmallTile.png" Square310x310Logo="Assets\LargeTile.png">
           <uap:ShowNameOnTiles>
             <uap:ShowOn Tile="square150x150Logo"/>
             <uap:ShowOn Tile="wide310x150Logo"/>
@@ -51,8 +51,8 @@
       <Extensions>
         <com:Extension Category="windows.comServer">
           <com:ComServer>
-            <com:ExeServer Executable="NostrPost.exe" Arguments="-RegisterProcessAsComServer" DisplayName="Nostr一行投稿">
-              <com:Class Id="9a4b78e2-fc3d-487d-85f0-adc9ed724aed" DisplayName="Nostr一行投稿" />
+            <com:ExeServer Executable="NostrPost.exe" Arguments="-RegisterProcessAsComServer" DisplayName="no">
+              <com:Class Id="9a4b78e2-fc3d-487d-85f0-adc9ed724aed" DisplayName="no" />
             </com:ExeServer>
           </com:ComServer>
         </com:Extension>
@@ -60,7 +60,7 @@
           <uap3:AppExtension Name="com.microsoft.commandpalette"
             Id="ID"
             PublicFolder="Public"
-            DisplayName="Nostr一行投稿"
+            DisplayName="no"
             Description="PowerToysコマンドパレットからNostrへ一行だけ投稿する拡張機能">
             <uap3:Properties>
               <CmdPalProvider>
