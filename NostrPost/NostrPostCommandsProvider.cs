@@ -18,7 +18,7 @@ public partial class NostrPostCommandsProvider : CommandProvider
         Icon = new IconInfo("\uE713"); // Settings gear (isolation test)
 
         _commands = [
-            new CommandItem(new PostPage()) { Title = "no 投稿" },
+            new CommandItem(new PostPage()) { Title = "no" },
             new CommandItem(new SettingsPage()) { Title = "no の設定" },
             // 切り分け用: ページ遷移なしの実行系が動くか確認する
             new CommandItem(new TestCommand()) { Title = "no テスト" },

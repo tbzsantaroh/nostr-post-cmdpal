@@ -4,35 +4,90 @@ using NostrPost.Nostr;
 
 namespace NostrPost.Pages;
 
-// 一行投稿ページ。ContentPage+FormContent/Markdownでは遷移時に閉じてしまうため、
-// 開くことが確認できているSettingsPageと同構造（GetContentがSettings.ToContent()を返す）にした。
-// 鍵未登録時はnsec登録フォーム、登録済み時は投稿本文フォームを出す。
-// Settingsはこのページ専用に都度生成し、Providerへ公開しないため、
-// ホストによる設定ファイルへの永続化対象にはならない。保存イベントで値を取り出し、
-// 処理後に設定値をクリアする。nsecは資格情報マネージャーにのみ保存する。
-internal sealed partial class PostPage : ContentPage
+// 一行投稿モード。計算ツールの「=」のように、ページに入ってそのまま本文を打てる。
+// DynamicListPageのSearchTextを本文として扱い、候補を更新する。Enterで投稿。
+// 鍵未登録時は鍵登録ページ（Settingsフォーム方式）へ誘導する。
+internal sealed partial class PostPage : DynamicListPage
 {
     public PostPage()
     {
         DebugLog.Write("PostPage ctor");
         Id = "tbzsantaroh.nostr-post-cmdpal.post";
         Name = "Open";
-        Title = "no 投稿";
-        Icon = new IconInfo("\uE713"); // Settings gear (isolation test)
+        Title = "no";
+        Icon = new IconInfo("\uE713");
+        PlaceholderText = "投稿する一行を入力";
+        ShowDetails = false;
+    }
+
+    public override void UpdateSearchText(string oldSearch, string newSearch)
+    {
+        RaiseItemsChanged();
+    }
+
+    public override IListItem[] GetItems()
+    {
+        var text = (SearchText ?? string.Empty).Trim();
+        DebugLog.Write($"PostPage GetItems: length={text.Length}");
+
+        if (!CredentialStore.HasSecretKey())
+        {
+            return
+            [
+                new ListItem(new KeySetupPage())
+                {
+                    Title = "秘密鍵が未登録です",
+                    Subtitle = "選ぶと登録フォームが開きます",
+                    Icon = new IconInfo("\uE713"),
+                },
+            ];
+        }
+
+        if (string.IsNullOrEmpty(text))
+        {
+            return
+            [
+                new ListItem(new NoOpCommand())
+                {
+                    Title = "投稿する一行を入力してください",
+                    Subtitle = "入力すると投稿候補が出ます。Enterで投稿",
+                    Icon = new IconInfo("\uE713"),
+                },
+            ];
+        }
+
+        return
+        [
+            new ListItem(new DirectPostCommand { Content = text })
+            {
+                Title = $"Nostrへ投稿: {text}",
+                Subtitle = "Enterで投稿",
+                Icon = new IconInfo("\uE713"),
+            },
+        ];
+    }
+}
+
+// 鍵登録ページ。開くことが確認できているSettingsフォーム方式。
+// Settingsはこのページ専用に都度生成し、Providerへ公開しないため、
+// ホストによる設定ファイルへの永続化対象にはならない。
+// nsecは資格情報マネージャーにのみ保存する。
+internal sealed partial class KeySetupPage : ContentPage
+{
+    public KeySetupPage()
+    {
+        DebugLog.Write("KeySetupPage ctor");
+        Id = "tbzsantaroh.nostr-post-cmdpal.key-setup";
+        Name = "Open";
+        Title = "秘密鍵の登録";
+        Icon = new IconInfo("\uE713");
         Commands = [];
-        Details = new Details { Title = "no 投稿" };
+        Details = new Details { Title = "秘密鍵の登録" };
     }
 
     public override IContent[] GetContent()
     {
-        DebugLog.Write("PostPage GetContent start");
-        var hasKey = CredentialStore.HasSecretKey();
-        DebugLog.Write($"HasSecretKey={hasKey}");
-        return hasKey ? CreatePostSettings().ToContent() : CreateKeySetupSettings().ToContent();
-    }
-
-    private static Settings CreateKeySetupSettings()
-    {
+        DebugLog.Write("KeySetupPage GetContent start");
         var settings = new Settings();
         var nsec = new TextSetting("nsec", string.Empty)
         {
@@ -61,61 +116,6 @@ internal sealed partial class PostPage : ContentPage
                 ? "秘密鍵を登録しました。もう一度開いて投稿してください"
                 : "登録に失敗しました").Show();
         };
-        return settings;
-    }
-
-    private static Settings CreatePostSettings()
-    {
-        var settings = new Settings();
-        var content = new TextSetting("content", string.Empty)
-        {
-            Label = "投稿内容",
-            Description = "一行だけ書いてSaveで投稿します",
-            Placeholder = "一行だけ書いて投稿",
-        };
-        settings.Add(content);
-        settings.SettingsChanged += (_, _) =>
-        {
-            DebugLog.Write("Post SettingsChanged");
-            var text = content.Value?.Trim();
-            content.Value = string.Empty;
-            if (string.IsNullOrEmpty(text))
-            {
-                DebugLog.Write("Post: empty content");
-                return;
-            }
-
-            var secretKey = CredentialStore.LoadSecretKey();
-            if (secretKey is null)
-            {
-                DebugLog.Write("Post: secret key not found");
-                new ToastStatusMessage("秘密鍵が未登録です").Show();
-                return;
-            }
-
-            // 送信は裏で走らせて、結果をトーストとログで知らせる
-            _ = Task.Run(async () =>
-            {
-                try
-                {
-                    var result = await NostrPoster.PostAsync(secretKey, text, AppSettings.Relays);
-                    DebugLog.Write($"Post: accepted={result.Accepted}/{result.Total} errors={string.Join("; ", result.Errors)}");
-                    var message = result.Accepted > 0
-                        ? $"投稿しました ({result.Accepted}/{result.Total} リレー)"
-                        : $"投稿に失敗しました: {string.Join("; ", result.Errors)}";
-                    new ToastStatusMessage(message).Show();
-                }
-                catch (Exception ex)
-                {
-                    DebugLog.Write($"Post exception: {ex}");
-                    new ToastStatusMessage($"投稿エラー: {ex.Message}").Show();
-                }
-                finally
-                {
-                    Array.Clear(secretKey);
-                }
-            });
-        };
-        return settings;
+        return settings.ToContent();
     }
 }
