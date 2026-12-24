@@ -12,12 +12,15 @@ public partial class NostrPostCommandsProvider : CommandProvider
     {
         DebugLog.Write("CommandsProvider ctor start");
         Id = "tbzsantaroh.nostr-post-cmdpal";
-        DisplayName = "no";
+        // DisplayNameとコマンドTitleが両方「no」で重なっていたため分離（0.1.9.0切り分け）
+        DisplayName = "Nostr一行投稿";
         Icon = new IconInfo("\uE70F"); // Edit
 
         _commands = [
             new CommandItem(new MainPage()) { Title = "no" },
             new CommandItem(new SettingsPage()) { Title = "no の設定" },
+            // 切り分け用: ページ遷移なしの実行系が動くか確認する
+            new CommandItem(new TestCommand()) { Title = "no テスト" },
         ];
         DebugLog.Write("CommandsProvider ctor done");
     }
