@@ -98,13 +98,23 @@ internal sealed partial class SettingsPage : ContentPage
         Name = "Open";
         Title = "no の設定";
         Icon = new IconInfo("\uE713"); // Settings gear
-        Commands = [];
+        Commands =
+        [
+            new CommandContextItem(new OpenUrlCommand("https://github.com/tbzsantaroh/nostr-post-cmdpal"))
+            {
+                Title = "GitHubリポジトリを開く",
+            },
+        ];
         Details = new Details { Title = "no の設定" };
     }
 
     public override IContent[] GetContent()
     {
         AppSettings.RefreshFromFile();
-        return AppSettings.Settings.ToContent();
+        return
+        [
+            .. AppSettings.Settings.ToContent(),
+            new MarkdownContent("[GitHubリポジトリ](https://github.com/tbzsantaroh/nostr-post-cmdpal)"),
+        ];
     }
 }
