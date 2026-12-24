@@ -7,6 +7,7 @@ namespace NostrPost;
 public partial class NostrPostCommandsProvider : CommandProvider
 {
     private readonly ICommandItem[] _commands;
+    private readonly IFallbackCommandItem[] _fallbacks;
 
     public NostrPostCommandsProvider()
     {
@@ -22,10 +23,13 @@ public partial class NostrPostCommandsProvider : CommandProvider
             // 切り分け用: ページ遷移なしの実行系が動くか確認する
             new CommandItem(new TestCommand()) { Title = "no テスト" },
         ];
+        _fallbacks = [new FallbackPostItem()];
         DebugLog.Write("CommandsProvider ctor done");
     }
 
     public override ICommandItem[] TopLevelCommands() => _commands;
+
+    public override IFallbackCommandItem[] FallbackCommands() => _fallbacks;
 
     // ホストがID経由でページ/コマンドを解決する経路に備える（既定はnull）
     public override ICommand? GetCommand(string id)
