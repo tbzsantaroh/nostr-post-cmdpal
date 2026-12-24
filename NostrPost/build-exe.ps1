@@ -4,7 +4,7 @@
 param(
     [string]$ExtensionName = "NostrPost",
     [string]$Configuration = "Release",
-    [string]$Version = "0.1.26.0",
+    [string]$Version = "0.1.27.0",
     [string[]]$Platforms = @("x64", "arm64")
 )
 
@@ -19,8 +19,14 @@ $ProjectFile = "$ProjectDir\$ExtensionName.csproj"
 
 # アイコン生成（原画からPNG/ICOを作る。Pillowが無ければ生成済みファイルを使う）
 python "$ProjectDir\..\scripts\generate-assets.py"
+if ($LASTEXITCODE -ne 0) {
+    throw "generate-assets.py failed with exit code: $LASTEXITCODE"
+}
 
 dotnet restore $ProjectFile
+if ($LASTEXITCODE -ne 0) {
+    throw "dotnet restore failed with exit code: $LASTEXITCODE"
+}
 
 foreach ($Platform in $Platforms) {
     Write-Host "`n=== Building $Platform ==="
@@ -96,7 +102,9 @@ try {
         $setupScript = $setupScript -replace '(\[Setup\][^\[]*)(MinVersion=)', "`$1ArchitecturesAllowed=x64compatible`r`nArchitecturesInstallIn64BitMode=x64compatible`r`n`$2"
     }
 
-    $setupScript | Out-File -FilePath "$ProjectDir\setup-$Platform.iss" -Encoding UTF8
+    # .iss には日本語が含まれる。BOMなしUTF-8だと Inno Setup がANSIとして読み、
+    # 文字化けや解析失敗の原因になるため、BOM付きUTF-8で明示的に書く。
+    [System.IO.File]::WriteAllText("$ProjectDir\setup-$Platform.iss", $setupScript, [System.Text.UTF8Encoding]::new($true))
 
     $InnoSetupPath = "${env:ProgramFiles(x86)}\Inno Setup 6\iscc.exe"
     if (-not (Test-Path $InnoSetupPath)) {
