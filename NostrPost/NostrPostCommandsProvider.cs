@@ -10,6 +10,7 @@ public partial class NostrPostCommandsProvider : CommandProvider
 
     public NostrPostCommandsProvider()
     {
+        DebugLog.Write("CommandsProvider ctor start");
         DisplayName = "no";
         Icon = IconHelpers.FromRelativePath("Assets\\StoreLogo.png");
 
@@ -17,6 +18,7 @@ public partial class NostrPostCommandsProvider : CommandProvider
             new CommandItem(new PostPage()) { Title = "no" },
             new CommandItem(new SettingsPage()) { Title = "no の設定" },
         ];
+        DebugLog.Write("CommandsProvider ctor done");
     }
 
     public override ICommandItem[] TopLevelCommands() => _commands;
