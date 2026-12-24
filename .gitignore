@@ -3,5 +3,10 @@ obj/
 AppPackages/
 *.user
 .vs/
-# 仮アイコンは scripts/generate-assets.py で生成する
+# Inno Setup生成物とプラットフォーム別スクリプト
+NostrPost/setup-x64.iss
+NostrPost/setup-arm64.iss
+# アイコン生成物（原画は icon-source.webp.b64 から生成）
 NostrPost/Assets/*.png
+NostrPost/Assets/app.ico
+NostrPost/Assets/icon-source.webp

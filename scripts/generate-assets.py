@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""仮アイコンPNGを生成する。バイナリをリポジトリに入れないための生成スクリプト。
+"""アイコンPNG/ICOを生成する。
 
-Pillow があれば文字入り、無ければ標準ライブラリだけで単色PNGを書く。
+原画は NostrPost/Assets/icon-source.webp（ダチョウ横顔・紫グラデーション）。
+各サイズPNGと、EXE/インストーラー用の app.ico を原画から作る。
+Pillow が無い環境では、単色PNGだけを書く（ICOは作らない）。
 """
+import base64
 import os
 import struct
 import zlib
 
 ASSETS = os.path.join(os.path.dirname(__file__), "..", "NostrPost", "Assets")
+SOURCE = os.path.join(ASSETS, "icon-source.webp")
 
 SIZES = {
     "StoreLogo.png": (50, 50),
@@ -20,8 +24,7 @@ SIZES = {
     "BadgeLogo.png": (24, 24),
 }
 
-BG = (88, 44, 160)  # 紫
-FG = (255, 255, 255)
+BG = (88, 44, 160)  # 原画が無い場合のフォールバック（紫）
 
 
 def write_png_fallback(path, width, height):
@@ -42,33 +45,53 @@ def write_png_fallback(path, width, height):
         f.write(png)
 
 
+def fit_on_canvas(src, width, height):
+    """原画を縦横比を保って収め、余白は原画の隅の色で埋める。"""
+    from PIL import Image
+
+    bg = src.getpixel((0, 0))
+    scale = min(width / src.width, height / src.height)
+    resized = src.resize(
+        (max(1, round(src.width * scale)), max(1, round(src.height * scale))),
+        Image.LANCZOS,
+    )
+    canvas = Image.new("RGB", (width, height), bg)
+    canvas.paste(resized, ((width - resized.width) // 2, (height - resized.height) // 2))
+    return canvas
+
+
 def main():
     os.makedirs(ASSETS, exist_ok=True)
     try:
-        from PIL import Image, ImageDraw, ImageFont
-        has_pillow = True
-    except ImportError:
-        has_pillow = False
+        from PIL import Image
+
+        if not os.path.exists(SOURCE) and os.path.exists(SOURCE + ".b64"):
+            # リポジトリには原画をbase64テキストで置いている
+            with open(SOURCE + ".b64", "rb") as f:
+                data = base64.b64decode(f.read())
+            with open(SOURCE, "wb") as f:
+                f.write(data)
+        src = Image.open(SOURCE).convert("RGB")
+        has_source = True
+    except Exception:
+        has_source = False
 
     for name, (width, height) in SIZES.items():
         path = os.path.join(ASSETS, name)
-        if has_pillow:
-            img = Image.new("RGB", (width, height), BG)
-            draw = ImageDraw.Draw(img)
-            text = "no"
-            size = max(10, min(width, height) // 2)
-            try:
-                font = ImageFont.load_default(size=size)
-            except TypeError:
-                font = ImageFont.load_default()
-            bbox = draw.textbbox((0, 0), text, font=font)
-            x = (width - (bbox[2] - bbox[0])) / 2 - bbox[0]
-            y = (height - (bbox[3] - bbox[1])) / 2 - bbox[1]
-            draw.text((x, y), text, fill=FG, font=font)
-            img.save(path)
+        if has_source:
+            fit_on_canvas(src, width, height).save(path)
         else:
             write_png_fallback(path, width, height)
         print(f"generated {name} {width}x{height}")
+
+    if has_source:
+        ico_path = os.path.join(ASSETS, "app.ico")
+        src.save(
+            ico_path,
+            format="ICO",
+            sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)],
+        )
+        print("generated app.ico")
 
 
 if __name__ == "__main__":

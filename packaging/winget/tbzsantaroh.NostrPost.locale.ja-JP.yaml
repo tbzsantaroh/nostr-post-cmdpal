@@ -1,0 +1,20 @@
+PackageIdentifier: tbzsantaroh.NostrPost
+PackageVersion: 0.1.23.0
+PackageLocale: ja-JP
+Publisher: tbzsantaroh
+PublisherUrl: https://github.com/tbzsantaroh
+PublisherSupportUrl: https://github.com/tbzsantaroh/nostr-post-cmdpal/issues
+PackageName: Nostr一行投稿
+PackageUrl: https://github.com/tbzsantaroh/nostr-post-cmdpal
+License: TODO_LICENSE
+ShortDescription: PowerToysコマンドパレットからNostrへ一行だけ投稿する拡張機能
+Description: |-
+  PowerToysコマンドパレットで「no」と打って投稿モードに入り、
+  一行打ってEnterでNostr (kind 1) へ投稿するだけの拡張機能。
+  秘密鍵はWindows資格情報マネージャーに保存される。
+Tags:
+  - windows-commandpalette-extension
+  - nostr
+  - powertoys
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

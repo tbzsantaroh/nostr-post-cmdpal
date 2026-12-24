@@ -1,0 +1,20 @@
+PackageIdentifier: tbzsantaroh.NostrPost
+PackageVersion: 0.1.23.0
+PackageLocale: en-US
+Publisher: tbzsantaroh
+PublisherUrl: https://github.com/tbzsantaroh
+PublisherSupportUrl: https://github.com/tbzsantaroh/nostr-post-cmdpal/issues
+PackageName: Nostr One-Line Post
+PackageUrl: https://github.com/tbzsantaroh/nostr-post-cmdpal
+License: TODO_LICENSE
+ShortDescription: Post a single line to Nostr from PowerToys Command Palette
+Description: |-
+  A Command Palette extension that posts a single line to Nostr (kind 1).
+  Type "no" to enter post mode, write one line, and press Enter.
+  The secret key is stored in Windows Credential Manager.
+Tags:
+  - windows-commandpalette-extension
+  - nostr
+  - powertoys
+ManifestType: locale
+ManifestVersion: 1.6.0

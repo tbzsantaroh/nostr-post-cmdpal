@@ -53,14 +53,28 @@ GitHub Actions（windows-latest）で `dotnet build -p:Platform=x64` が走る�
 手元で試す場合は Visual Studio Community（個人開発者は無料）で開いて
 「配置 (Deploy)」→ コマンドパレットで `Reload`。
 
-仮アイコンPNGはリポジトリに入れず、`scripts/generate-assets.py` で生成する。
+アイコン原画は `NostrPost/Assets/icon-source.webp.b64`（base64テキスト）。
+各サイズPNGと `app.ico` は `scripts/generate-assets.py` で原画から生成する
+（要Pillow。生成物はリポジトリに入れない）。
+
+## WinGet向けEXEインストーラー
+
+公式手順（Publish a Command Palette extension to WinGet）に沿い、
+unpackaged（`WindowsPackageType=None`）＋Inno Setup方式を用意した。
+MSIX構成とは `-p:Unpackaged=true` で切り替えて共存する。
+
+- `NostrPost/setup-template.iss`: Inno Setupスクリプト
+  （COM CLSIDを `HKCU\SOFTWARE\Classes\CLSID\...` へ登録）
+- `NostrPost/build-exe.ps1`: x64 / arm64 のEXEインストーラーを作る
+- `packaging/release-extension.yml`: Actionsワークフロー案
+  （手作業で `.github/workflows/release-extension.yml` へ追加する）
+- `packaging/winget/`: WinGetマニフェスト案
+  （`windows-commandpalette-extension` タグ付き。SHA256とライセンスは申請前に埋める）
 
 ## 未検証事項
 
-- 実機（Windows + PowerToys）での動作確認はまだ。ビルドが通ることと、実際に
-  コマンドパレットに表示されて投稿できることは別
-- MSIXパッケージの署名・配布（WinGet / Microsoft Store）は未実施
-- アイコンは仮の単色+文字
+- EXEインストーラー版の実機インストール・投稿確認はまだ
+- WinGet申請はまだ（準備まで）
 
 ## 依存
 
