@@ -3,7 +3,7 @@
 ; build-exe.ps1 がバージョン・プラットフォーム・アーキテクチャを差し替えて
 ; setup-x64.iss / setup-arm64.iss を生成する。
 
-#define AppVersion "0.1.30.0"
+#define AppVersion "0.1.31.0"
 
 [Setup]
 AppId={{9a4b78e2-fc3d-487d-85f0-adc9ed724aed}}

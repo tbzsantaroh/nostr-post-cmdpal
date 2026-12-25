@@ -14,12 +14,12 @@
     <EnableMsixTooling>true</EnableMsixTooling>
     <AppxPackageIdentityName>tbzsantaroh.NostrPost</AppxPackageIdentityName>
     <AppxPackagePublisher>CN=tbzsantaroh</AppxPackagePublisher>
-    <AppxPackageVersion>0.1.30.0</AppxPackageVersion>
+    <AppxPackageVersion>0.1.31.0</AppxPackageVersion>
     <GenerateAppxPackageOnBuild>true</GenerateAppxPackageOnBuild>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <ApplicationIcon Condition="Exists('Assets\app.ico')">Assets\app.ico</ApplicationIcon>
-    <Version>0.1.30.0</Version>
+    <Version>0.1.31.0</Version>
   </PropertyGroup>
 
   <!-- WinGet向けEXEインストーラー用: -p:Unpackaged=true でMSIX構成と切り替える -->

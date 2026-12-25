@@ -40,13 +40,16 @@ internal static class NostrPoster
         {
             Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
         };
+        // NIP-89 clientタグ。ハンドラ座標は付けない。
+        static JsonArray ClientTags() => new() { new JsonArray { "client", "no_cmdpal" } };
+
         var serialized = new JsonArray
         {
             0,
             pubkeyHex,
             createdAt,
             1,
-            new JsonArray(),
+            ClientTags(),
             content,
         }.ToJsonString(jsonOptions);
         var idBytes = SHA256.HashData(Encoding.UTF8.GetBytes(serialized));
@@ -61,7 +64,7 @@ internal static class NostrPoster
             ["pubkey"] = pubkeyHex,
             ["created_at"] = createdAt,
             ["kind"] = 1,
-            ["tags"] = new JsonArray(),
+            ["tags"] = ClientTags(),
             ["content"] = content,
             ["sig"] = Convert.ToHexString(signature).ToLowerInvariant(),
         };
