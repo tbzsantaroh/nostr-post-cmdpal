@@ -84,6 +84,15 @@ MSIX構成とは `-p:Unpackaged=true` で切り替えて共存する。
 - Shmuelie.WinRTServer（COMサーバーホスティング）
 - Secp256k1.Net（BIP-340 Schnorr署名）
 
+## 謝辞
+
+作るにあたって、以下のプロジェクトを参考にさせてもらった。ありがとうございます。
+
+- [eHagaki](https://github.com/Lokuyow/ehagaki): 投稿処理、既定リレー、文字数まわり、clientタグの考え方
+- [Rabbit](https://syusui-s.github.io/rabbit/): 日本語タイムラインへの表示確認
+- [nos](https://github.com/PlebOne/nos): 鍵をWindows資格情報マネージャーへ保存する方式
+- [EverythingCommandPalette](https://github.com/lin-ycv/EverythingCommandPalette) など、コマンドパレット拡張の実例: 拡張機能の構成や配布方法
+
 ## ライセンス
 
 MIT License。詳細は [LICENSE](LICENSE) を参照。
