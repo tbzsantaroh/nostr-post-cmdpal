@@ -2,6 +2,16 @@
 
 [日本語](README.md)
 
+> [!WARNING]
+> **Development stopped**
+>
+> Installing this version requires enabling Developer Mode and ignoring
+> SmartScreen warnings. Those distribution hurdles are too large, so
+> development of this Command Palette version has stopped.
+>
+> The same "no" has moved to a Flow Launcher version:
+> [tbzsantaroh/nostr-post-flow](https://github.com/tbzsantaroh/nostr-post-flow)
+
 Press a shortcut key from anywhere and the input box opens — post to Nostr
 in the fastest possible way.
 
@@ -10,7 +20,7 @@ This extension was built 100% with generative AI.
 ## Contents
 
 - [Features](#features)
-- [Status](#status-as-of-2026-12-25)
+- [Status](#status-as-of-2026-12-26)
 - [Installation](#installation) (if PowerToys is already installed, skip to [Method A](#method-a-loose-registration-from-the-actions-artifact-confirmed-working))
 - [Recommended settings](#recommended-settings)
 - [Where the key is stored](#where-the-key-is-stored)
@@ -41,8 +51,10 @@ type a line and press Enter to post. Relays can be changed from "no の設定"
 - The client tag `["client", "no_cmdpal"]` will be added at final submission (empty during testing)
 - The secret key is stored in Windows Credential Manager, never in a file
 
-## Status (as of 2026-12-25)
+## Status (as of 2026-12-26)
 
+- Development stopped; see the notice at the top for the reason and the
+  Flow Launcher version it moved to
 - With loose MSIX registration (developer mode), key registration, posting,
   visibility on Rabbit's Japanese timeline, the global hotkey, and closing
   after posting are all confirmed on a real device
