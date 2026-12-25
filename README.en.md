@@ -2,6 +2,9 @@
 
 [日本語](README.md)
 
+Press a shortcut key from anywhere and the input box opens — post to Nostr
+in the fastest possible way.
+
 ## Contents
 
 - [Features](#features)
