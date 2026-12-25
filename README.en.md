@@ -2,6 +2,18 @@
 
 [日本語](README.md)
 
+## Contents
+
+- [Features](#features)
+- [Status](#status-as-of-2026-12-25)
+- [Installation](#installation) (if PowerToys is already installed, skip to [Method A](#method-a-loose-registration-from-the-actions-artifact-confirmed-working))
+- [Recommended settings](#recommended-settings)
+- [Where the key is stored](#where-the-key-is-stored)
+- [Usage](#usage)
+- [Building](#building)
+- [Acknowledgements](#acknowledgements)
+- [License](#license)
+
 A PowerToys Command Palette extension that does exactly one thing: type one
 line, press Enter, and it posts to Nostr (kind 1). No timeline, no reactions,
 no replies.
@@ -37,9 +49,23 @@ type a line and press Enter to post. Relays can be changed from "no の設定"
 
 ## Installation
 
-Requirements: Windows 11 (or Windows 10 build 19041 or later) and
-[PowerToys](https://github.com/microsoft/PowerToys) with Command Palette
-enabled.
+Requirements: Windows 11 (or Windows 10 build 19041 or later).
+
+### Installing PowerToys
+
+If PowerToys is already installed, skip this section and start from
+[Method A](#method-a-loose-registration-from-the-actions-artifact-confirmed-working).
+
+1. Install PowerToys following the
+   [official instructions](https://learn.microsoft.com/en-us/windows/powertoys/install):
+   search for "PowerToys" in the Microsoft Store, or run in PowerShell:
+
+   ```powershell
+   winget install --id Microsoft.PowerToys --source winget
+   ```
+
+2. Enable "Command Palette" in PowerToys Settings
+3. Check that Command Palette opens (Win+Alt+Space by default)
 
 ### Method A: Loose registration from the Actions artifact (confirmed working)
 

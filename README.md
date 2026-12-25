@@ -2,6 +2,18 @@
 
 [English](README.en.md)
 
+## 目次
+
+- [機能](#機能)
+- [現在の状態](#現在の状態2026-12-25時点)
+- [インストール](#インストール)（PowerToysが既に入っている人は[方法A](#方法a-actions成果物のその場登録現在確認済みの方法)から）
+- [推奨設定](#推奨設定)
+- [鍵の置き場所](#鍵の置き場所)
+- [使い方](#使い方)
+- [ビルド](#ビルド)
+- [謝辞](#謝辞)
+- [ライセンス](#ライセンス)
+
 PowerToys コマンドパレットから、文章を一行打って Nostr (kind 1) へ投稿するだけの拡張機能。
 閲覧・リアクション・リプライ等の機能は入れていない。
 
@@ -30,8 +42,23 @@ PowerToys コマンドパレットから、文章を一行打って Nostr (kind 
 
 ## インストール
 
-前提: Windows 11（またはWindows 10 19041以降）と
-[PowerToys](https://github.com/microsoft/PowerToys)（コマンドパレット有効）。
+前提: Windows 11（またはWindows 10 19041以降）。
+
+### PowerToysのインストール
+
+PowerToysが既に入っている人は、この節を飛ばして
+[方法A](#方法a-actions成果物のその場登録現在確認済みの方法)から読んでよい。
+
+1. [PowerToysの公式サイト](https://learn.microsoft.com/ja-jp/windows/powertoys/install)
+   の手順でインストールする。Microsoft Storeで「PowerToys」を検索して入れるか、
+   PowerShellで次を実行する
+
+   ```powershell
+   winget install --id Microsoft.PowerToys --source winget
+   ```
+
+2. PowerToys設定で「コマンドパレット」を有効にする
+3. コマンドパレットが開くか確認する（既定は Win+Alt+Space）
 
 ### 方法A: Actions成果物のその場登録（現在確認済みの方法）
 
