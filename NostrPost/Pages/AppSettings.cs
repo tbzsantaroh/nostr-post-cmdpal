@@ -100,6 +100,14 @@ internal sealed partial class SettingsPage : ContentPage
         Icon = new IconInfo("\uE713"); // Settings gear
         Commands =
         [
+            new CommandContextItem(new KeySetupPage(replacing: true))
+            {
+                Title = "秘密鍵を切り替える（別のnsecを貼り付け）",
+            },
+            new CommandContextItem(new DeleteSecretKeyCommand())
+            {
+                Title = "保存した秘密鍵を削除",
+            },
             new CommandContextItem(new OpenUrlCommand("https://github.com/tbzsantaroh/nostr-post-cmdpal"))
             {
                 Title = "GitHubリポジトリを開く",
@@ -114,7 +122,49 @@ internal sealed partial class SettingsPage : ContentPage
         return
         [
             .. AppSettings.Settings.ToContent(),
-            new MarkdownContent("[GitHubリポジトリ](https://github.com/tbzsantaroh/nostr-post-cmdpal)"),
+            new MarkdownContent(
+                "秘密鍵の切り替えと削除は、このページのコンテキストコマンド"
+                + "（右クリック／Ctrl+K）から行えます。切り替えは別のnsecを貼り付けて"
+                + "上書き保存する形で、複数アカウントは保持しません。\n\n"
+                + "[GitHubリポジトリ](https://github.com/tbzsantaroh/nostr-post-cmdpal)"),
         ];
+    }
+}
+
+// 保存済み秘密鍵の削除。誤操作防止に確認ダイアログを挟む。
+internal sealed partial class DeleteSecretKeyCommand : InvokableCommand
+{
+    public DeleteSecretKeyCommand()
+    {
+        Id = "tbzsantaroh.nostr-post-cmdpal.delete-secret-key";
+        Name = "保存した秘密鍵を削除";
+        Icon = new IconInfo("\uE713");
+    }
+
+    public override CommandResult Invoke()
+    {
+        if (!CredentialStore.HasSecretKey())
+        {
+            new ToastStatusMessage("保存された秘密鍵はありません").Show();
+            return CommandResult.KeepOpen();
+        }
+
+        return CommandResult.Confirm(new ConfirmationArgs
+        {
+            Title = "保存した秘密鍵を削除しますか？",
+            Description = "Windows資格情報マネージャーから秘密鍵を削除します。削除後は投稿できなくなり、再び使うには登録し直しが必要です。",
+            PrimaryCommand = new AnonymousCommand(() =>
+            {
+                var deleted = CredentialStore.DeleteSecretKey();
+                new ToastStatusMessage(deleted
+                    ? "秘密鍵を削除しました"
+                    : "秘密鍵の削除に失敗しました").Show();
+            })
+            {
+                Name = "削除する",
+                Result = CommandResult.KeepOpen(),
+            },
+            IsPrimaryCommandCritical = true,
+        });
     }
 }

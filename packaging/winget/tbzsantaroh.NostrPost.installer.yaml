@@ -3,7 +3,7 @@
 # Windows App SDK は直接参照していないため依存関係には入れていない。
 # 申請前に実機インストールで不足が無いか確認すること。
 PackageIdentifier: tbzsantaroh.NostrPost
-PackageVersion: 0.1.31.0
+PackageVersion: 0.1.32.0
 InstallerType: inno
 Scope: user
 InstallModes:
@@ -18,10 +18,10 @@ UpgradeBehavior: install
 ReleaseDate: 2026-12-25
 Installers:
   - Architecture: x64
-    InstallerUrl: https://github.com/tbzsantaroh/nostr-post-cmdpal/releases/download/v0.1.31.0/NostrPost-Setup-0.1.31.0-x64.exe
+    InstallerUrl: https://github.com/tbzsantaroh/nostr-post-cmdpal/releases/download/v0.1.32.0/NostrPost-Setup-0.1.32.0-x64.exe
     InstallerSha256: TODO_SHA256_X64
   - Architecture: arm64
-    InstallerUrl: https://github.com/tbzsantaroh/nostr-post-cmdpal/releases/download/v0.1.31.0/NostrPost-Setup-0.1.31.0-arm64.exe
+    InstallerUrl: https://github.com/tbzsantaroh/nostr-post-cmdpal/releases/download/v0.1.32.0/NostrPost-Setup-0.1.32.0-arm64.exe
     InstallerSha256: TODO_SHA256_ARM64
 ManifestType: installer
 ManifestVersion: 1.6.0

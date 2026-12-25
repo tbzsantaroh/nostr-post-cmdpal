@@ -11,7 +11,7 @@
   <Identity
     Name="tbzsantaroh.NostrPost"
     Publisher="CN=tbzsantaroh"
-    Version="0.1.31.0" />
+    Version="0.1.32.0" />
 
   <Properties>
     <DisplayName>no</DisplayName>

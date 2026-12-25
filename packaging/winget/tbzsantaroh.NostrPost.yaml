@@ -1,7 +1,7 @@
 # WinGetマニフェスト案。申請前に wingetcreate で生成し直すか、
 # InstallerSha256 と InstallerUrl を実物のリリースに合わせて埋めること。
 PackageIdentifier: tbzsantaroh.NostrPost
-PackageVersion: 0.1.31.0
+PackageVersion: 0.1.32.0
 DefaultLocale: ja-JP
 ManifestType: version
 ManifestVersion: 1.6.0

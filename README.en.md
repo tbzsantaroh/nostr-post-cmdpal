@@ -132,8 +132,12 @@ Note: a key in Credential Manager can be read by other processes running as
 the same Windows user. That is the trade-off of keeping a key on the PC; if
 that bothers you, use a client with remote signing (NIP-46) instead.
 
-To delete the key, remove `NostrPostCmdPal/nsec` in Windows Credential
-Manager.
+To switch or delete the key, use the context commands (right-click / Ctrl+K)
+on the "no の設定" page. Switching pastes another secret key (nsec) and
+overwrites the stored one; multiple accounts are not kept. Deletion asks for
+confirmation, then removes the key from Windows Credential Manager. You can
+also delete it manually by removing `NostrPostCmdPal/nsec` in Windows
+Credential Manager.
 
 ## Usage
 
