@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """アイコンPNG/ICOを生成する。
 
-原画は NostrPost/Assets/icon-source.webp（ダチョウ横顔・紫グラデーション）。
-角丸の外側に焼き込まれた白は背景色で敷き直し、四隅に白を残さない。
+原画は NostrPost/Assets/icon-source.webp（透過背景のダチョウ）。
+透過を活かし、背景は敷かずにそのまま各サイズへ縮小する。
 各サイズPNGと、EXE/インストーラー用の app.ico を原画から作る。
 Pillow が無い環境では、単色PNGだけを書く（ICOは作らない）。
 """
@@ -46,56 +46,20 @@ def write_png_fallback(path, width, height):
         f.write(png)
 
 
-def normalize_source(src):
-    """丸角マスクの外側にある白を、原画の背景色で全面に敷き直す。
-
-    原画は角丸の外が白で焼き込まれている。そのまま縮小すると
-    アイコンの四隅に白が残るため、背景色のキャンバスへ
-    角丸の内側だけを重ねて全面を背景色にする。
-    """
-    from PIL import Image, ImageDraw
-
-    # 上辺中央は背景色そのもの。角は白なので隅からは取らない。
-    bg = src.getpixel((src.width // 2, 0))
-
-    # 上辺で背景色に近い画素が始まる位置から、角丸の半径を推定する。
-    radius = 0
-    for x in range(src.width // 2):
-        pixel = src.getpixel((x, 0))
-        if sum((pixel[i] - bg[i]) ** 2 for i in range(3)) < 900:
-            radius = x
-            break
-
-    canvas = Image.new("RGB", src.size, bg)
-    if radius <= 0:
-        canvas.paste(src, (0, 0))
-        return canvas
-
-    # 角丸の境界には明るい縁取りが焼き込まれているため、
-    # マスクを少し内側へ寄せて縁取りごと背景色で置き換える。
-    shrink = max(2, round(min(src.width, src.height) * 0.012))
-    mask = Image.new("L", src.size, 0)
-    ImageDraw.Draw(mask).rounded_rectangle(
-        (shrink, shrink, src.width - 1 - shrink, src.height - 1 - shrink),
-        radius=max(0, radius - shrink),
-        fill=255,
-    )
-    canvas.paste(src, (0, 0), mask)
-    return canvas
-
 
 def fit_on_canvas(src, width, height):
-    """原画を縦横比を保って収め、余白は原画の背景色で埋める。"""
+    """原画を縦横比を保って収め、余白は透過のままにする。"""
     from PIL import Image
 
-    bg = src.getpixel((0, 0))
     scale = min(width / src.width, height / src.height)
     resized = src.resize(
         (max(1, round(src.width * scale)), max(1, round(src.height * scale))),
         Image.LANCZOS,
     )
-    canvas = Image.new("RGB", (width, height), bg)
-    canvas.paste(resized, ((width - resized.width) // 2, (height - resized.height) // 2))
+    canvas = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    canvas.alpha_composite(
+        resized, ((width - resized.width) // 2, (height - resized.height) // 2)
+    )
     return canvas
 
 
@@ -110,7 +74,7 @@ def main():
                 data = base64.b64decode(f.read())
             with open(SOURCE, "wb") as f:
                 f.write(data)
-        src = normalize_source(Image.open(SOURCE).convert("RGB"))
+        src = Image.open(SOURCE).convert("RGBA")
         has_source = True
     except Exception:
         has_source = False
