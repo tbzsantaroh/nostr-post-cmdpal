@@ -28,17 +28,26 @@ internal sealed partial class FallbackPostItem : FallbackCommandItem
             return;
         }
 
-        var content = query[prefix.Length..].Trim();
-        if (string.IsNullOrEmpty(content))
+        var content = PostContent.Normalize(query[prefix.Length..]);
+        if (!content.IsValid)
         {
-            Hide();
+            if (content.Text.Length == 0)
+            {
+                Hide();
+                return;
+            }
+
+            Command = new NoOpCommand();
+            Title = content.Error;
+            Subtitle = "no";
+            Icon = new IconInfo("\uE713");
             return;
         }
 
-        _postCommand.Content = content;
+        _postCommand.Content = content.Text;
         Command = _postCommand;
-        Title = $"Nostrへ投稿: {content}";
-        Subtitle = "no";
+        Title = $"Nostrへ投稿: {PostContent.TitleFor(content.Text)}";
+        Subtitle = $"no（{content.Length:N0}文字）";
         Icon = new IconInfo("\uE713");
     }
 
@@ -64,11 +73,14 @@ internal sealed partial class DirectPostCommand : InvokableCommand
 
     public override CommandResult Invoke()
     {
-        var text = Content.Trim();
-        if (string.IsNullOrEmpty(text))
+        var content = PostContent.Normalize(Content);
+        if (!content.IsValid)
         {
+            new ToastStatusMessage(content.Error ?? "投稿できません").Show();
             return CommandResult.KeepOpen();
         }
+
+        var text = content.Text;
 
         var secretKey = CredentialStore.LoadSecretKey();
         if (secretKey is null)

@@ -26,7 +26,8 @@ internal sealed partial class PostPage : DynamicListPage
 
     public override IListItem[] GetItems()
     {
-        var text = (SearchText ?? string.Empty).Trim();
+        var content = PostContent.Normalize(SearchText);
+        var text = content.Text;
 
         if (!CredentialStore.HasSecretKey())
         {
@@ -41,14 +42,16 @@ internal sealed partial class PostPage : DynamicListPage
             ];
         }
 
-        if (string.IsNullOrEmpty(text))
+        if (!content.IsValid)
         {
             return
             [
                 new ListItem(new NoOpCommand())
                 {
-                    Title = "投稿する一行を入力してください",
-                    Subtitle = "入力すると投稿候補が出ます。Enterで投稿",
+                    Title = content.Error!,
+                    Subtitle = text.Length == 0
+                        ? "入力すると投稿候補が出ます。Enterで投稿"
+                        : "短くすると投稿できます",
                     Icon = new IconInfo("\uE713"),
                 },
             ];
@@ -58,8 +61,8 @@ internal sealed partial class PostPage : DynamicListPage
         [
             new ListItem(new DirectPostCommand { Content = text })
             {
-                Title = $"Nostrへ投稿: {text}",
-                Subtitle = "Enterで投稿",
+                Title = $"Nostrへ投稿: {PostContent.TitleFor(text)}",
+                Subtitle = $"Enterで投稿（{content.Length:N0}文字）",
                 Icon = new IconInfo("\uE713"),
             },
         ];
