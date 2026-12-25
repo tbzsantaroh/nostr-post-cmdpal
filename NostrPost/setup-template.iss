@@ -3,7 +3,7 @@
 ; build-exe.ps1 がバージョン・プラットフォーム・アーキテクチャを差し替えて
 ; setup-x64.iss / setup-arm64.iss を生成する。
 
-#define AppVersion "0.1.35.0"
+#define AppVersion "0.1.36.0"
 
 [Setup]
 AppId={{9a4b78e2-fc3d-487d-85f0-adc9ed724aed}}
@@ -68,16 +68,15 @@ begin
   DeleteSecretKey := True;
 
   // サイレント時は既定オンのまま進める
-  if WizardSilent then
+  if UninstallSilent then
     Exit;
 
   IsJapanese := (ActiveLanguage = 'japanese');
 
-  Form := CreateCustomForm;
+  // Inno Setup 6.6以降は幅・高さを引数で渡す (ClientWidth/Heightは読み取り専用)
+  Form := CreateCustomForm(440, 150, False, False);
   try
     Form.Caption := 'no';
-    Form.ClientWidth := ScaleX(440);
-    Form.ClientHeight := ScaleY(150);
     Form.Position := poScreenCenter;
 
     InfoLabel := TNewStaticText.Create(Form);
