@@ -1,12 +1,69 @@
 # no — Nostr一行投稿 コマンドパレット拡張
 
+[English](README.en.md)
+
 PowerToys コマンドパレットから、文章を一行打って Nostr (kind 1) へ投稿するだけの拡張機能。
 閲覧・リアクション・リプライ等の機能は入れていない。
 
 コマンドパレットを開いて **`no`** と打つと出てくる。選ぶと投稿モードに入るので、
 そのまま一行打ってEnterで投稿できる。設定は「no の設定」から投稿先リレーを変更できる。
-本文は上限10,000文字（誤貼り付け防止）。貼り付けで混ざった改行や制御文字は空白に置き換わる。
-投稿イベントにはclientタグ `["client", "no_cmdpal"]` が付く。
+
+## 機能
+
+- 一行投稿だけ。投稿モードで打ってEnter、投稿後はコマンドパレットが閉じ、
+  結果はトーストで「投稿しました (n/m リレー)」と出る
+- グローバルホットキーと別名（エイリアス）で、どのアプリからでも直接投稿モードを開ける
+  （割り当ては利用者が行う。下記「推奨設定」参照）
+- 投稿先リレーを設定画面と設定ファイルの両方で変更できる
+- 本文は上限10,000文字（誤貼り付け防止）。貼り付けで混ざった改行・タブ・制御文字は
+  空白に置き換わる。候補表示は80文字で切り詰め、文字数も表示する
+- 投稿イベントにはclientタグ `["client", "no_cmdpal"]` が付く
+- 秘密鍵はWindows資格情報マネージャーに保存し、ファイルには書かない
+
+## 現在の状態（2026-12-25時点）
+
+- MSIXのその場登録（開発者モード）では、実機で鍵登録・投稿・
+  Rabbit日本語タイムラインへの表示・グローバルホットキー・投稿後に閉じることまで確認済み
+- EXEインストーラー版は確認中。インストールしてもコマンドパレットに発見されない問題があり、
+  インストーラーでその場登録も行う形へ修正した（0.1.27.0以降）が、実機確認はまだ
+- WinGet申請はまだ（マニフェスト案の準備まで）。自己完結型で約112MB
+
+## インストール
+
+前提: Windows 11（またはWindows 10 19041以降）と
+[PowerToys](https://github.com/microsoft/PowerToys)（コマンドパレット有効）。
+
+### 方法A: Actions成果物のその場登録（現在確認済みの方法）
+
+1. このリポジトリのActionsで `build` ワークフローを実行し、成果物
+   `nostr-post-cmdpal-build` をダウンロードする
+   （ブラウザに危険なファイルとして止められた場合は、ダウンロード一覧の
+   メニューから「危険なファイルをダウンロード」を選ぶ）
+2. zipを新しいフォルダへ展開する（旧版のフォルダへ上書きしない）
+3. 開発者モードを有効にする: 設定 → プライバシーとセキュリティ → 開発者向け →
+   開発者モードをオン（署名なしパッケージの登録に必要。確認後にオフへ戻してよい）
+4. 展開先で `AppxManifest.xml` があるフォルダを探し、そのフォルダでPowerShellを開いて登録する
+
+   ```powershell
+   Add-AppxPackage -Register .\AppxManifest.xml
+   ```
+
+5. PowerToysを再起動する（Reloadではなく再起動で確認する）
+6. コマンドパレットで `no` と打って「no」が出るか確認する
+
+旧版を消す場合は `Get-AppxPackage tbzsantaroh.NostrPost | Remove-AppxPackage`。
+
+### 方法B: EXEインストーラー（確認中）
+
+Actionsで `release-extension` ワークフローを手動実行し、成果物
+`nostr-post-cmdpal-installers` から `NostrPost-Setup-<バージョン>-x64.exe` を実行する。
+未署名のためSmartScreenが出たら「詳細情報」→「実行」。
+インストール後はPowerToysを再起動して「no」が出るか確認する。
+出ない場合はインストール先（`%LocalAppData%\Programs\NostrPost`）の
+`register.log` を確認すること。アンインストールは設定 → アプリ →
+インストールされているアプリ →「no」から。
+
+## 推奨設定
 
 エイリアスとグローバルホットキーは拡張側では指定できない。コマンドパレット設定
 →拡張機能→インストール済み→no→「no」で、利用者が割り当てる形になる。
@@ -24,6 +81,7 @@ PowerToys コマンドパレットから、文章を一行打って Nostr (kind 
 初回だけ、投稿フォームの代わりに秘密鍵（`nsec1...` または64桁hex）の登録フォームが出る。
 鍵は Windows 資格情報マネージャー（Credential Manager）に保存され、ファイルには書かれない。
 投稿専用CLIの [nos](https://github.com/PlebOne/nos) と同じ置き場所。
+入力欄はパスワード形式にできないため、入力中は画面に見える点に注意。
 
 注意: 資格情報マネージャーに保存した鍵は、同じ Windows ユーザーで動く他プロセスからも読める。
 鍵をPCに置く方式の割り切り。気になる場合はリモート署名（NIP-46）方式のクライアントを使うこと。
@@ -49,11 +107,13 @@ eHagaki/Rabbit合わせ（実機でRabbit日本語TLへの表示を確認した4
 投稿時に反映される。既に設定ファイルがある環境では、既定値の変更は
 自動では反映されない。その場合は設定ファイルを手で書き換えること。
 
+「no の設定」ページには、このGitHubリポジトリへのリンクもある。
+
 ## ビルド
 
 GitHub Actions（windows-latest）で `dotnet build -p:Platform=x64` が走る。
 手元で試す場合は Visual Studio Community（個人開発者は無料）で開いて
-「配置 (Deploy)」→ コマンドパレットで `Reload`。
+「配置 (Deploy)」→ PowerToys再起動。
 
 アイコン原画は `NostrPost/Assets/icon-source.webp.b64`（base64テキスト）。
 各サイズPNGと `app.ico` は `scripts/generate-assets.py` で原画から生成する
@@ -64,9 +124,12 @@ GitHub Actions（windows-latest）で `dotnet build -p:Platform=x64` が走る�
 公式手順（Publish a Command Palette extension to WinGet）に沿い、
 unpackaged（`WindowsPackageType=None`）＋Inno Setup方式を用意した。
 MSIX構成とは `-p:Unpackaged=true` で切り替えて共存する。
+ただしコマンドパレットの拡張発見はMSIXパッケージのappExtension宣言だけを見るため、
+レジストリのCOM登録だけでは発見されない。インストーラーでその場登録も行う形にした
+（開発者モード前提。WinGet審査で弾かれる可能性がある）。
 
 - `NostrPost/setup-template.iss`: Inno Setupスクリプト
-  （COM CLSIDを `HKCU\SOFTWARE\Classes\CLSID\...` へ登録）
+  （COM CLSIDを `HKCU\SOFTWARE\Classes\CLSID\...` へ登録、その場登録も実行）
 - `NostrPost/build-exe.ps1`: x64 / arm64 のEXEインストーラーを作る
 - `packaging/release-extension.yml`: Actionsワークフロー案
   （手作業で `.github/workflows/release-extension.yml` へ追加する）
@@ -75,7 +138,7 @@ MSIX構成とは `-p:Unpackaged=true` で切り替えて共存する。
 
 ## 未検証事項
 
-- EXEインストーラー版の実機インストール・投稿確認はまだ
+- EXEインストーラー版（その場登録込み）の実機インストール・投稿確認はまだ
 - WinGet申請はまだ（準備まで）
 
 ## 依存
