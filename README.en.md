@@ -38,7 +38,7 @@ type a line and press Enter to post. Relays can be changed from "no の設定"
   Newlines, tabs, and control characters from pasting are replaced with
   spaces. The candidate title is truncated to 80 characters and shows the
   character count
-- Posts carry a client tag: `["client", "no_cmdpal"]`
+- The client tag `["client", "no_cmdpal"]` will be added at final submission (empty during testing)
 - The secret key is stored in Windows Credential Manager, never in a file
 
 ## Status (as of 2026-12-25)

@@ -40,8 +40,9 @@ internal static class NostrPoster
         {
             Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
         };
-        // NIP-89 clientタグ。ハンドラ座標は付けない。
-        static JsonArray ClientTags() => new() { new JsonArray { "client", "no_cmdpal" } };
+        // テスト中はclientタグを付けない（tagsは空）。
+        // 最終提出時に ["client", "no_cmdpal"] を入れる。
+        static JsonArray ClientTags() => new();
 
         var serialized = new JsonArray
         {
