@@ -137,7 +137,10 @@ on the "no の設定" page. Switching pastes another secret key (nsec) and
 overwrites the stored one; multiple accounts are not kept. Deletion asks for
 confirmation, then removes the key from Windows Credential Manager. You can
 also delete it manually by removing `NostrPostCmdPal/nsec` in Windows
-Credential Manager.
+Credential Manager. Uninstalling the EXE installer version shows an
+"Also delete the saved secret key (nsec)" checkbox (on by default); a silent
+uninstall also deletes it, following the default. The relay settings file
+(`nostr-post-cmdpal.relays.txt`) is not deleted on uninstall.
 
 ## Usage
 

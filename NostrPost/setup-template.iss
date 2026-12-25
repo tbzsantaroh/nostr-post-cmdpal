@@ -3,7 +3,7 @@
 ; build-exe.ps1 がバージョン・プラットフォーム・アーキテクチャを差し替えて
 ; setup-x64.iss / setup-arm64.iss を生成する。
 
-#define AppVersion "0.1.32.0"
+#define AppVersion "0.1.33.0"
 
 [Setup]
 AppId={{9a4b78e2-fc3d-487d-85f0-adc9ed724aed}}
@@ -46,3 +46,108 @@ Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -Fil
 
 [UninstallRun]
 Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""Get-AppxPackage tbzsantaroh.NostrPost | Remove-AppxPackage"""; Flags: runhidden waituntilterminated; RunOnceId: "RemoveAppxPackage"
+
+[Code]
+// アンインストール時に、Windows資格情報マネージャーへ保存した秘密鍵
+// (NostrPostCmdPal/nsec) も削除するか選べるようにする。既定はオン (削除する)。
+// サイレントアンインストール時は確認画面を出さず、既定オンの扱いで削除する。
+// リレー設定ファイル (nostr-post-cmdpal.relays.txt) は削除対象にしない。
+var
+  DeleteSecretKey: Boolean;
+
+function InitializeUninstall(): Boolean;
+var
+  Form: TSetupForm;
+  InfoLabel: TNewStaticText;
+  DeleteCheckBox: TNewCheckBox;
+  OKButton: TNewButton;
+  CancelButton: TNewButton;
+  IsJapanese: Boolean;
+begin
+  Result := True;
+  DeleteSecretKey := True;
+
+  // サイレント時は既定オンのまま進める
+  if WizardSilent then
+    Exit;
+
+  IsJapanese := (ActiveLanguage = 'japanese');
+
+  Form := CreateCustomForm;
+  try
+    Form.Caption := 'no';
+    Form.ClientWidth := ScaleX(440);
+    Form.ClientHeight := ScaleY(150);
+    Form.Position := poScreenCenter;
+
+    InfoLabel := TNewStaticText.Create(Form);
+    InfoLabel.Parent := Form;
+    InfoLabel.Left := ScaleX(16);
+    InfoLabel.Top := ScaleY(16);
+    InfoLabel.Width := ScaleX(408);
+    InfoLabel.Height := ScaleY(40);
+    InfoLabel.WordWrap := True;
+    if IsJapanese then
+      InfoLabel.Caption := 'no をアンインストールします。リレー設定ファイルは削除されません。'
+    else
+      InfoLabel.Caption := 'Uninstalling no. The relay settings file will not be deleted.';
+
+    DeleteCheckBox := TNewCheckBox.Create(Form);
+    DeleteCheckBox.Parent := Form;
+    DeleteCheckBox.Left := ScaleX(16);
+    DeleteCheckBox.Top := ScaleY(64);
+    DeleteCheckBox.Width := ScaleX(408);
+    DeleteCheckBox.Height := ScaleY(24);
+    DeleteCheckBox.Checked := True;
+    if IsJapanese then
+      DeleteCheckBox.Caption := '保存した秘密鍵（nsec）も削除する'
+    else
+      DeleteCheckBox.Caption := 'Also delete the saved secret key (nsec)';
+
+    OKButton := TNewButton.Create(Form);
+    OKButton.Parent := Form;
+    OKButton.Left := ScaleX(248);
+    OKButton.Top := ScaleY(108);
+    OKButton.Width := ScaleX(88);
+    OKButton.Height := ScaleY(28);
+    OKButton.ModalResult := mrOk;
+    OKButton.Default := True;
+    if IsJapanese then
+      OKButton.Caption := 'アンインストール'
+    else
+      OKButton.Caption := 'Uninstall';
+
+    CancelButton := TNewButton.Create(Form);
+    CancelButton.Parent := Form;
+    CancelButton.Left := ScaleX(344);
+    CancelButton.Top := ScaleY(108);
+    CancelButton.Width := ScaleX(80);
+    CancelButton.Height := ScaleY(28);
+    CancelButton.ModalResult := mrCancel;
+    CancelButton.Cancel := True;
+    if IsJapanese then
+      CancelButton.Caption := 'キャンセル'
+    else
+      CancelButton.Caption := 'Cancel';
+
+    if Form.ShowModal = mrOk then
+      DeleteSecretKey := DeleteCheckBox.Checked
+    else
+      Result := False;
+  finally
+    Form.Free;
+  end;
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  ResultCode: Integer;
+begin
+  if (CurUninstallStep = usPostUninstall) and DeleteSecretKey then
+  begin
+    // 保存されていない場合は cmdkey がエラーを返すが、そのまま無視する
+    Exec(ExpandConstant('{sys}\cmdkey.exe'),
+      '/delete:NostrPostCmdPal/nsec', '', 0, ewWaitUntilTerminated,
+      ResultCode);
+  end;
+end;
