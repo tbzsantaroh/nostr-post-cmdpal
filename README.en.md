@@ -5,6 +5,8 @@
 Press a shortcut key from anywhere and the input box opens — post to Nostr
 in the fastest possible way.
 
+This extension was built 100% with generative AI.
+
 ## Contents
 
 - [Features](#features)
