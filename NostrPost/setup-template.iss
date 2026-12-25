@@ -49,23 +49,26 @@ Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -Com
 
 [Code]
 // アンインストール時に、Windows資格情報マネージャーへ保存した秘密鍵
-// (NostrPostCmdPal/nsec) も削除するか選べるようにする。既定はオン (削除する)。
+// (NostrPostCmdPal/nsec) と、ユーザープロファイル直下のリレー設定ファイル
+// (nostr-post-cmdpal.relays.txt) も削除するか選べるようにする。既定はオン (削除する)。
 // サイレントアンインストール時は確認画面を出さず、既定オンの扱いで削除する。
-// リレー設定ファイル (nostr-post-cmdpal.relays.txt) は削除対象にしない。
 var
   DeleteSecretKey: Boolean;
+  DeleteRelaySettings: Boolean;
 
 function InitializeUninstall(): Boolean;
 var
   Form: TSetupForm;
   InfoLabel: TNewStaticText;
   DeleteCheckBox: TNewCheckBox;
+  DeleteRelayCheckBox: TNewCheckBox;
   OKButton: TNewButton;
   CancelButton: TNewButton;
   IsJapanese: Boolean;
 begin
   Result := True;
   DeleteSecretKey := True;
+  DeleteRelaySettings := True;
 
   // サイレント時は既定オンのまま進める
   if UninstallSilent then
@@ -74,7 +77,7 @@ begin
   IsJapanese := (ActiveLanguage = 'japanese');
 
   // Inno Setup 6.6以降は幅・高さを引数で渡す (ClientWidth/Heightは読み取り専用)
-  Form := CreateCustomForm(440, 150, False, False);
+  Form := CreateCustomForm(440, 182, False, False);
   try
     Form.Caption := 'no';
     Form.Position := poScreenCenter;
@@ -87,9 +90,9 @@ begin
     InfoLabel.Height := ScaleY(40);
     InfoLabel.WordWrap := True;
     if IsJapanese then
-      InfoLabel.Caption := 'no をアンインストールします。リレー設定ファイルは削除されません。'
+      InfoLabel.Caption := 'no をアンインストールします。'
     else
-      InfoLabel.Caption := 'Uninstalling no. The relay settings file will not be deleted.';
+      InfoLabel.Caption := 'Uninstalling no.';
 
     DeleteCheckBox := TNewCheckBox.Create(Form);
     DeleteCheckBox.Parent := Form;
@@ -103,10 +106,22 @@ begin
     else
       DeleteCheckBox.Caption := 'Also delete the saved secret key (nsec)';
 
+    DeleteRelayCheckBox := TNewCheckBox.Create(Form);
+    DeleteRelayCheckBox.Parent := Form;
+    DeleteRelayCheckBox.Left := ScaleX(16);
+    DeleteRelayCheckBox.Top := ScaleY(96);
+    DeleteRelayCheckBox.Width := ScaleX(408);
+    DeleteRelayCheckBox.Height := ScaleY(24);
+    DeleteRelayCheckBox.Checked := True;
+    if IsJapanese then
+      DeleteRelayCheckBox.Caption := 'リレー設定ファイルも削除する'
+    else
+      DeleteRelayCheckBox.Caption := 'Also delete the relay settings file';
+
     OKButton := TNewButton.Create(Form);
     OKButton.Parent := Form;
     OKButton.Left := ScaleX(248);
-    OKButton.Top := ScaleY(108);
+    OKButton.Top := ScaleY(140);
     OKButton.Width := ScaleX(88);
     OKButton.Height := ScaleY(28);
     OKButton.ModalResult := mrOk;
@@ -119,7 +134,7 @@ begin
     CancelButton := TNewButton.Create(Form);
     CancelButton.Parent := Form;
     CancelButton.Left := ScaleX(344);
-    CancelButton.Top := ScaleY(108);
+    CancelButton.Top := ScaleY(140);
     CancelButton.Width := ScaleX(80);
     CancelButton.Height := ScaleY(28);
     CancelButton.ModalResult := mrCancel;
@@ -130,7 +145,10 @@ begin
       CancelButton.Caption := 'Cancel';
 
     if Form.ShowModal = mrOk then
-      DeleteSecretKey := DeleteCheckBox.Checked
+    begin
+      DeleteSecretKey := DeleteCheckBox.Checked;
+      DeleteRelaySettings := DeleteRelayCheckBox.Checked;
+    end
     else
       Result := False;
   finally
@@ -142,11 +160,17 @@ procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   ResultCode: Integer;
 begin
-  if (CurUninstallStep = usPostUninstall) and DeleteSecretKey then
+  if CurUninstallStep = usPostUninstall then
   begin
-    // 保存されていない場合は cmdkey がエラーを返すが、そのまま無視する
-    Exec(ExpandConstant('{sys}\cmdkey.exe'),
-      '/delete:NostrPostCmdPal/nsec', '', 0, ewWaitUntilTerminated,
-      ResultCode);
+    if DeleteSecretKey then
+    begin
+      // 保存されていない場合は cmdkey がエラーを返すが、そのまま無視する
+      Exec(ExpandConstant('{sys}\cmdkey.exe'),
+        '/delete:NostrPostCmdPal/nsec', '', 0, ewWaitUntilTerminated,
+        ResultCode);
+    end;
+    if DeleteRelaySettings then
+      // 無い場合は False が返るだけなので、そのまま無視する
+      DeleteFile(ExpandConstant('{%USERPROFILE}\nostr-post-cmdpal.relays.txt'));
   end;
 end;
